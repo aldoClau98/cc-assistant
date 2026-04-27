@@ -74,25 +74,32 @@ check_qdrant_dir() {
 }
 
 create_env_if_missing() {
-  if [[ -f "$ENV_FILE" ]]; then
+  local env_file="$ENV_FILE"
+  local env_example_file="$PROJECT_ROOT/.env.example"
+
+  if [[ -f "$env_file" ]]; then
     log ".env already present"
     return 0
   fi
 
-  cat > "$ENV_FILE" <<'EOF'
-# CC Assistant local configuration
-# This file is created only if missing.
+  if [[ -f "$env_example_file" ]]; then
+    cp "$env_example_file" "$env_file"
+    log "Created .env from .env.example"
+    warn "Review .env before starting the project"
+    return 0
+  fi
 
+  cat > "$env_file" <<'EOF'
 APP_NAME=cc-assistant
 FASTAPI_HOST=127.0.0.1
 FASTAPI_PORT=8000
+QDRANT_CONTAINER=qdrant
 QDRANT_HOST=127.0.0.1
 QDRANT_PORT=6333
 OLLAMA_HOST=127.0.0.1
 OLLAMA_PORT=11434
-QDRANT_CONTAINER=qdrant
 EOF
-  log "Created .env with safe defaults"
+  log "Created .env with internal defaults"
 }
 
 check_python() {

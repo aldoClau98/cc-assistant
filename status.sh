@@ -114,6 +114,18 @@ check_project_basics() {
     fail "requirements.txt missing"
   fi
 
+  if [[ -f "$PROJECT_ROOT/.env.example" ]]; then
+    pass ".env.example found"
+  else
+    fail ".env.example missing"
+  fi
+
+  if [[ -f "$PROJECT_ROOT/.env" ]]; then
+    pass ".env found"
+  else
+    note ".env missing"
+  fi
+
   if [[ -d "$VENV_PATH" && -x "$VENV_PATH/bin/python" ]]; then
     local venv_version
     venv_version="$("$VENV_PATH/bin/python" --version 2>&1 | awk '{print $2}')"
