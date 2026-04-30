@@ -2,311 +2,237 @@
 set -euo pipefail
 
 # ============================================================
-# setup.sh
+# stop.sh
 # ============================================================
 # Changelog sintetico
 # v1.0
-# - Bootstrap base del progetto con virtualenv, db e .env.
+# - Stop base di FastAPI, Qdrant e Ollama.
 #
 # v2.0
-# - Aggiunti controlli Docker, Qdrant e Ollama.
-# - Aggiunti warning più leggibili per onboarding.
+# - Aggiunto fallback da stop soft a kill -9 per FastAPI.
+# - Aggiunto controllo su stato reale di Ollama.
 #
 # v3.0
-# - Rimossi i path assoluti e resa portabile la root del progetto.
-# - Aggiunto supporto a .env.example.
-# - Migliorata la creazione del virtualenv.
+# - Aggiunto fallback sudo per docker stop in caso di permessi.
+# - Migliorati i messaggi di stato per Qdrant e Ollama.
 #
 # v4.0
-# - Corretto il controllo su Ollama distinguendo installazione e API.
-# - Aggiunta installazione automatica di Ollama se mancante.
-# - Corretto il riferimento finale a ./start.sh.
+# - Rimossi i path assoluti e resa portabile la root del progetto.
+# - Aggiunto caricamento opzionale di .env.
+# - Uniformati i log allo stile di start.
+# - Ripulita la struttura del codice e aggiunti commenti essenziali.
 #
 # v5.0
-# - Aggiunta preparazione automatica di Python su Ubuntu.
-# - Aggiunti controlli espliciti per python3, python3-venv e pip.
-# - Migliorato il controllo Docker con stati distinti.
-# - Ripulita la struttura del file e aggiunti commenti essenziali.
+# - Aggiunto stop FastAPI via PID file come strategia primaria.
+# - Lasciato fallback su porta solo se il PID file manca o è sporco.
+# - Migliorata la gestione di Ollama con systemctl --user e sudo -n.
+# - Distinti i casi: servizio/container assente, fermo o attivo.
 # ============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR" && pwd)"
-
-VENV_DIR="$PROJECT_ROOT/.venv"
-REQ_FILE="$PROJECT_ROOT/requirements.txt"
 ENV_FILE="$PROJECT_ROOT/.env"
-ENV_EXAMPLE_FILE="$PROJECT_ROOT/.env.example"
-QDRANT_DIR="$PROJECT_ROOT/qdrant_storage"
-DB_DIR="$PROJECT_ROOT/db"
-DB_FILE="$PROJECT_ROOT/db/app.sqlite"
+UVICORN_PID_FILE="$PROJECT_ROOT/.uvicorn.pid"
 
-OLLAMA_HOST="127.0.0.1"
-OLLAMA_PORT="11434"
-QDRANT_HOST="127.0.0.1"
-QDRANT_PORT="6333"
+QDRANT_CONTAINER="qdrant"
+FASTAPI_PORT="8000"
 
-log() { printf '[setup] %s\n' "$1"; }
-warn() { printf '[setup][warning] %s\n' "$1"; }
-error() { printf '[setup][error] %s\n' "$1" >&2; }
+log() { printf '[stop] %s\n' "$1"; }
+warn() { printf '[stop][warning] %s\n' "$1"; }
+error() { printf '[stop][error] %s\n' "$1" >&2; }
 
 # Verifica se un comando esiste.
 have_cmd() {
   command -v "$1" >/dev/null 2>&1
 }
 
-# Verifica se apt è disponibile.
-have_apt() {
-  command -v apt-get >/dev/null 2>&1
-}
-
-# Crea una directory se manca.
-ensure_dir() {
-  local dir="$1"
-
-  if [[ -d "$dir" ]]; then
-    log "Directory already present: $(basename "$dir")"
-  else
-    mkdir -p "$dir"
-    log "Created directory: $(basename "$dir")"
-  fi
-}
-
-# Installa pacchetti di sistema via apt.
-apt_install_packages() {
-  local packages=("$@")
-
-  if ! have_apt; then
-    error "apt-get not available; cannot install system packages automatically"
-    exit 1
-  fi
-
-  log "Updating apt package index"
-  sudo apt-get update -y >/dev/null
-
-  log "Installing system packages: ${packages[*]}"
-  sudo apt-get install -y "${packages[@]}"
-}
-
-# Crea .env se non esiste.
-create_env_if_missing() {
+# Carica .env e applica fallback.
+load_env_file() {
   if [[ -f "$ENV_FILE" ]]; then
-    log ".env already present"
-    return 0
-  fi
-
-  if [[ -f "$ENV_EXAMPLE_FILE" ]]; then
-    cp "$ENV_EXAMPLE_FILE" "$ENV_FILE"
-    log "Created .env from .env.example"
-    warn "Review .env before starting the project"
-    return 0
-  fi
-
-  cat > "$ENV_FILE" <<'EOF'
-APP_NAME=cc-assistant
-FASTAPI_HOST=127.0.0.1
-FASTAPI_PORT=8000
-QDRANT_CONTAINER=qdrant
-QDRANT_HOST=127.0.0.1
-QDRANT_PORT=6333
-QDRANT_GRPC_PORT=6334
-OLLAMA_HOST=127.0.0.1
-OLLAMA_PORT=11434
-EOF
-
-  log "Created .env with internal defaults"
-  warn "Review .env before starting the project"
-}
-
-# Prepara Python di sistema su Ubuntu.
-ensure_python_system() {
-  if ! have_cmd python3; then
-    warn "python3 not found; attempting installation"
-    apt_install_packages python3
-  fi
-
-  if ! python3 -m venv --help >/dev/null 2>&1; then
-    warn "python3 venv module not available; attempting installation"
-    apt_install_packages python3-venv
-  fi
-
-  if ! python3 -m pip --version >/dev/null 2>&1; then
-    warn "python3 pip not available; attempting installation"
-    apt_install_packages python3-pip
-  fi
-
-  log "System python3 available: $(python3 --version 2>&1 | awk '{print $2}')"
-}
-
-# Prepara il virtualenv del progetto.
-setup_project_venv() {
-  if [[ ! -f "$REQ_FILE" ]]; then
-    error "requirements.txt not found"
-    exit 1
-  fi
-
-  log "requirements.txt found"
-
-  if [[ -x "$VENV_DIR/bin/python" ]]; then
-    local venv_version
-    venv_version="$("$VENV_DIR/bin/python" --version 2>&1 | awk '{print $2}')"
-    log "Existing virtual environment detected"
-    log "Python in .venv: $venv_version"
+    set -a
+    # shellcheck disable=SC1090
+    source "$ENV_FILE"
+    set +a
+    log ".env loaded"
   else
-    if have_cmd python3.11; then
-      log "Creating virtual environment with preferred Python $(python3.11 --version 2>&1 | awk '{print $2}')"
-      python3.11 -m venv "$VENV_DIR"
+    warn ".env not found; using internal defaults"
+  fi
+
+  FASTAPI_PORT="${FASTAPI_PORT:-8000}"
+  QDRANT_CONTAINER="${QDRANT_CONTAINER:-qdrant}"
+}
+
+# Ritorna i PID in ascolto sulla porta.
+get_port_pids() {
+  local port="$1"
+
+  if have_cmd lsof; then
+    lsof -ti tcp:"$port" 2>/dev/null || true
+    return 0
+  fi
+
+  if have_cmd ss; then
+    ss -ltnp 2>/dev/null | sed -n 's/.*pid=\([0-9]\+\).*/\1/p' | sort -u || true
+    return 0
+  fi
+
+  return 0
+}
+
+# Verifica se un container Docker esiste.
+container_exists() {
+  local name="$1"
+  docker ps -a --format '{{.Names}}' | grep -qx "$name"
+}
+
+# Verifica se un container Docker è in esecuzione.
+container_is_running() {
+  local name="$1"
+  [[ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null || echo false)" == "true" ]]
+}
+
+# Ferma un PID con SIGTERM e poi SIGKILL se serve.
+stop_pid_gracefully() {
+  local pid="$1"
+  local label="$2"
+
+  if ! kill -0 "$pid" >/dev/null 2>&1; then
+    warn "$label PID $pid is not running"
+    return 1
+  fi
+
+  log "Stopping $label PID $pid"
+  kill -15 "$pid" >/dev/null 2>&1 || true
+  sleep 1
+
+  if kill -0 "$pid" >/dev/null 2>&1; then
+    warn "$label still running, forcing stop"
+    kill -9 "$pid" >/dev/null 2>&1 || true
+    sleep 1
+  fi
+
+  if kill -0 "$pid" >/dev/null 2>&1; then
+    error "Unable to stop $label PID $pid"
+    return 1
+  fi
+
+  log "$label stopped"
+  return 0
+}
+
+# Ferma FastAPI usando prima il PID file.
+stop_fastapi() {
+  if [[ -f "$UVICORN_PID_FILE" ]]; then
+    local pid
+    pid="$(cat "$UVICORN_PID_FILE" 2>/dev/null || true)"
+
+    if [[ -n "${pid:-}" ]] && [[ "$pid" =~ ^[0-9]+$ ]]; then
+      if stop_pid_gracefully "$pid" "FastAPI"; then
+        rm -f "$UVICORN_PID_FILE"
+        return 0
+      fi
+    fi
+
+    warn "PID file exists but is stale or invalid"
+    rm -f "$UVICORN_PID_FILE"
+  fi
+
+  local pids
+  pids="$(get_port_pids "$FASTAPI_PORT")"
+
+  if [[ -z "$pids" ]]; then
+    log "FastAPI not running on port $FASTAPI_PORT"
+    return 0
+  fi
+
+  warn "No valid PID file found; falling back to port-based stop"
+  while IFS= read -r pid; do
+    [[ -n "$pid" ]] || continue
+    stop_pid_gracefully "$pid" "Process on port $FASTAPI_PORT" || true
+  done <<< "$pids"
+}
+
+# Ferma Qdrant se il container è attivo.
+stop_qdrant() {
+  if ! have_cmd docker; then
+    warn "Docker not available; skipping Qdrant"
+    return 0
+  fi
+
+  if ! docker info >/dev/null 2>&1; then
+    warn "Docker daemon not reachable; skipping Qdrant"
+    return 0
+  fi
+
+  if ! container_exists "$QDRANT_CONTAINER"; then
+    log "Qdrant container not created: $QDRANT_CONTAINER"
+    return 0
+  fi
+
+  if container_is_running "$QDRANT_CONTAINER"; then
+    log "Stopping Qdrant container: $QDRANT_CONTAINER"
+    if docker stop "$QDRANT_CONTAINER" >/dev/null 2>&1; then
+      log "Qdrant stopped"
+    elif sudo -n docker stop "$QDRANT_CONTAINER" >/dev/null 2>&1; then
+      log "Qdrant stopped"
     else
-      warn "Python 3.11 not found; creating virtualenv with system python3"
-      python3 -m venv "$VENV_DIR"
+      error "Unable to stop Qdrant container"
+      return 1
+    fi
+  else
+    log "Qdrant already stopped"
+  fi
+}
+
+# Ferma Ollama se il servizio è attivo.
+stop_ollama() {
+  if ! have_cmd systemctl; then
+    warn "systemctl not available; skipping Ollama"
+    return 0
+  fi
+
+  if systemctl --user is-active --quiet ollama 2>/dev/null; then
+    log "Stopping Ollama user service"
+    if systemctl --user stop ollama >/dev/null 2>&1; then
+      log "Ollama stopped"
+      return 0
     fi
   fi
 
-  log "Upgrading pip inside .venv"
-  "$VENV_DIR/bin/python" -m pip install --upgrade pip >/dev/null
+  if systemctl is-active --quiet ollama 2>/dev/null; then
+    log "Stopping Ollama system service"
+    if sudo -n systemctl stop ollama >/dev/null 2>&1; then
+      log "Ollama stopped"
+      return 0
+    else
+      warn "Could not stop Ollama automatically without sudo prompt"
+      return 0
+    fi
+  fi
 
-  log "Installing Python dependencies from requirements.txt"
-  "$VENV_DIR/bin/python" -m pip install -r "$REQ_FILE"
+  log "Ollama already stopped"
 }
 
-# Controlla Docker e il daemon locale.
-check_docker() {
-  if ! have_cmd docker; then
-    warn "Docker not installed or not in PATH"
-    warn "If Docker is not installed, use the official Docker Engine package from Docker's apt repository, not the snap version, to avoid AppArmor and bind-mount issues"
-    warn "Install Docker Engine first: https://docs.docker.com/engine/install/ubuntu/"
-    return 0
-  fi
-
-  log "Docker command available"
-
-  if docker info >/dev/null 2>&1; then
-    log "Docker daemon reachable"
-  else
-    warn "Docker is installed but the daemon is not reachable"
-    warn "Check with: systemctl status docker --no-pager"
-    return 0
-  fi
-
-  if groups "$USER" 2>/dev/null | grep -q '\bdocker\b'; then
-    log "User is in docker group"
-  else
-    warn "User is not in docker group"
-    warn "Run: sudo usermod -aG docker \$USER"
-    warn "Then log out and log back in"
-  fi
-}
-
-# Installa Ollama se manca.
-install_ollama_if_missing() {
-  if have_cmd ollama; then
-    log "Ollama command available"
-    return 0
-  fi
-
-  warn "Ollama not installed; attempting automatic installation"
-
-  if ! have_cmd curl; then
-    error "curl is required to install Ollama"
-    exit 1
-  fi
-
-  if curl -fsSL https://ollama.com/install.sh | sh; then
-    log "Ollama installed"
-  else
-    error "Automatic Ollama installation failed"
-    error "Install manually: curl -fsSL https://ollama.com/install.sh | sh"
-    exit 1
-  fi
-}
-
-# Controlla stato binario, API e modelli di Ollama.
-check_ollama() {
-  local ollama_tags_url="http://${OLLAMA_HOST}:${OLLAMA_PORT}/api/tags"
-  local tmp_file
-  tmp_file="$(mktemp)"
-
-  if ! have_cmd ollama; then
-    warn "Ollama command not found after installation step"
-    rm -f "$tmp_file"
-    return 0
-  fi
-
-  log "Ollama command available"
-
-  if ! have_cmd curl; then
-    warn "curl not installed; Ollama API check skipped"
-    rm -f "$tmp_file"
-    return 0
-  fi
-
-  if ! curl -fsS "$ollama_tags_url" >"$tmp_file" 2>/dev/null; then
-    warn "Ollama is installed but the local API is not reachable"
-    warn "start.sh will handle runtime startup"
-    rm -f "$tmp_file"
-    return 0
-  fi
-
-  log "Ollama API reachable"
-
-  if grep -Eq '"models"[[:space:]]*:[[:space:]]*\[[[:space:]]*\]' "$tmp_file"; then
-    warn "Ollama is reachable but no local models are loaded"
-  else
-    log "Ollama model list available"
-  fi
-
-  rm -f "$tmp_file"
-}
-
-# Prepara la directory di storage di Qdrant.
-check_qdrant_dir() {
-  ensure_dir "$QDRANT_DIR"
-  log "Qdrant storage directory ready"
-}
-
-# Controlla se Qdrant è già raggiungibile.
-check_qdrant_reachability() {
-  local qdrant_ready_url="http://${QDRANT_HOST}:${QDRANT_PORT}/readyz"
-
-  if ! have_cmd curl; then
-    warn "curl not installed; Qdrant reachability check skipped"
-    return 0
-  fi
-
-  if curl -fsS "$qdrant_ready_url" >/dev/null 2>&1; then
-    log "Qdrant is reachable on ${QDRANT_HOST}:${QDRANT_PORT}"
-  else
-    warn "Qdrant is not reachable now; start.sh will handle runtime startup"
-  fi
-}
-
-# Prepara la directory db e il file SQLite.
-prepare_database() {
-  ensure_dir "$DB_DIR"
-
-  if [[ -f "$DB_FILE" ]]; then
-    log "SQLite database file already present"
-  else
-    touch "$DB_FILE"
-    log "Created SQLite database file"
-  fi
-}
-
-# Esegue il bootstrap del progetto.
+# Esegue lo shutdown del progetto.
 main() {
+  log "CC Assistant shutdown"
   log "Project root: $PROJECT_ROOT"
+  echo
 
-  ensure_python_system
-  setup_project_venv
-  prepare_database
-  create_env_if_missing
-  check_docker
-  install_ollama_if_missing
-  check_ollama
-  check_qdrant_dir
-  check_qdrant_reachability
+  [[ -d "$PROJECT_ROOT" ]] || {
+    error "Project root not found: $PROJECT_ROOT"
+    exit 1
+  }
 
-  log "Bootstrap completed"
-  log "Next step: run ./start.sh"
+  cd "$PROJECT_ROOT"
+  load_env_file
+
+  stop_fastapi
+  stop_qdrant
+  stop_ollama
+
+  echo
+  log "Shutdown completed"
 }
 
 main "$@"
