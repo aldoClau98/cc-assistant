@@ -19,14 +19,12 @@ set -euo pipefail
 #
 # v4.0
 # - Corretto il controllo su Ollama distinguendo installazione e API.
-# - Aggiunta installazione automatica di Ollama se mancante.
 # - Corretto il riferimento finale a ./start.sh.
 #
 # v5.0
-# - Aggiunta preparazione automatica di Python su Ubuntu.
-# - Aggiunti controlli espliciti per python3, python3-venv e pip.
-# - Migliorato il controllo Docker con stati distinti.
-# - Ripulita la struttura del file e aggiunti commenti essenziali.
+# - Alleggerito lo script: rimossa la gestione di apt e dei pacchetti di sistema.
+# - setup.sh ora verifica i prerequisiti OS ma prepara solo l'ambiente del progetto.
+# - Aggiunti warning più chiari su Docker ufficiale, Python e venv.
 # ============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -54,11 +52,6 @@ have_cmd() {
   command -v "$1" >/dev/null 2>&1
 }
 
-# Verifica se apt è disponibile.
-have_apt() {
-  command -v apt-get >/dev/null 2>&1
-}
-
 # Crea una directory se manca.
 ensure_dir() {
   local dir="$1"
@@ -69,22 +62,6 @@ ensure_dir() {
     mkdir -p "$dir"
     log "Created directory: $(basename "$dir")"
   fi
-}
-
-# Installa pacchetti di sistema via apt.
-apt_install_packages() {
-  local packages=("$@")
-
-  if ! have_apt; then
-    error "apt-get not available; cannot install system packages automatically"
-    exit 1
-  fi
-
-  log "Updating apt package index"
-  sudo apt-get update -y >/dev/null
-
-  log "Installing system packages: ${packages[*]}"
-  sudo apt-get install -y "${packages[@]}"
 }
 
 # Crea .env se non esiste.
@@ -117,21 +94,18 @@ EOF
   warn "Review .env before starting the project"
 }
 
-# Prepara Python di sistema su Ubuntu.
-ensure_python_system() {
+# Verifica i prerequisiti Python di sistema senza installarli.
+check_python_prerequisites() {
   if ! have_cmd python3; then
-    warn "python3 not found; attempting installation"
-    apt_install_packages python3
+    error "python3 not found"
+    error "Install Python 3 on the system, then rerun ./setup.sh"
+    exit 1
   fi
 
   if ! python3 -m venv --help >/dev/null 2>&1; then
-    warn "python3 venv module not available; attempting installation"
-    apt_install_packages python3-venv
-  fi
-
-  if ! python3 -m pip --version >/dev/null 2>&1; then
-    warn "python3 pip not available; attempting installation"
-    apt_install_packages python3-pip
+    error "python3 venv module not available"
+    error "Install python3-venv on the system, then rerun ./setup.sh"
+    exit 1
   fi
 
   log "System python3 available: $(python3 --version 2>&1 | awk '{print $2}')"
@@ -152,13 +126,25 @@ setup_project_venv() {
     log "Existing virtual environment detected"
     log "Python in .venv: $venv_version"
   else
+    local pybin="python3"
+    local pyver
+
     if have_cmd python3.11; then
-      log "Creating virtual environment with preferred Python $(python3.11 --version 2>&1 | awk '{print $2}')"
-      python3.11 -m venv "$VENV_DIR"
+      pybin="python3.11"
+      pyver="$($pybin --version 2>&1 | awk '{print $2}')"
+      log "Creating virtual environment with preferred Python $pyver"
     else
-      warn "Python 3.11 not found; creating virtualenv with system python3"
-      python3 -m venv "$VENV_DIR"
+      pyver="$(python3 --version 2>&1 | awk '{print $2}')"
+      warn "python3.11 not found; creating virtualenv with system Python $pyver"
     fi
+
+    "$pybin" -m venv "$VENV_DIR"
+  fi
+
+  if ! "$VENV_DIR/bin/python" -m pip --version >/dev/null 2>&1; then
+    error "pip is not available inside .venv"
+    error "Ensure your Python installation includes venv and pip, then rerun ./setup.sh"
+    exit 1
   fi
 
   log "Upgrading pip inside .venv"
@@ -168,12 +154,11 @@ setup_project_venv() {
   "$VENV_DIR/bin/python" -m pip install -r "$REQ_FILE"
 }
 
-# Controlla Docker e il daemon locale.
+# Controlla Docker senza installarlo.
 check_docker() {
   if ! have_cmd docker; then
     warn "Docker not installed or not in PATH"
-    warn "If Docker is not installed, use the official Docker Engine package from Docker's apt repository, not the snap version, to avoid AppArmor and bind-mount issues"
-    warn "Install Docker Engine first: https://docs.docker.com/engine/install/ubuntu/"
+    warn "Install Docker Engine from the official apt repository, not the snap version, to avoid AppArmor and bind-mount issues"
     return 0
   fi
 
@@ -196,29 +181,6 @@ check_docker() {
   fi
 }
 
-# Installa Ollama se manca.
-install_ollama_if_missing() {
-  if have_cmd ollama; then
-    log "Ollama command available"
-    return 0
-  fi
-
-  warn "Ollama not installed; attempting automatic installation"
-
-  if ! have_cmd curl; then
-    error "curl is required to install Ollama"
-    exit 1
-  fi
-
-  if curl -fsSL https://ollama.com/install.sh | sh; then
-    log "Ollama installed"
-  else
-    error "Automatic Ollama installation failed"
-    error "Install manually: curl -fsSL https://ollama.com/install.sh | sh"
-    exit 1
-  fi
-}
-
 # Controlla stato binario, API e modelli di Ollama.
 check_ollama() {
   local ollama_tags_url="http://${OLLAMA_HOST}:${OLLAMA_PORT}/api/tags"
@@ -226,7 +188,8 @@ check_ollama() {
   tmp_file="$(mktemp)"
 
   if ! have_cmd ollama; then
-    warn "Ollama command not found after installation step"
+    warn "Ollama command not found"
+    warn "Install Ollama on the system, then rerun ./setup.sh"
     rm -f "$tmp_file"
     return 0
   fi
@@ -295,12 +258,11 @@ prepare_database() {
 main() {
   log "Project root: $PROJECT_ROOT"
 
-  ensure_python_system
+  check_python_prerequisites
   setup_project_venv
   prepare_database
   create_env_if_missing
   check_docker
-  install_ollama_if_missing
   check_ollama
   check_qdrant_dir
   check_qdrant_reachability
