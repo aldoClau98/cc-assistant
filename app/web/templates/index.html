@@ -1,16 +1,47 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
-    <title>CC-Assistant MVP</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CC-Assistant</title>
     <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-    <div id="app">
-        <h1>CC-Assistant Valutatore</h1>
-        <textarea id="query-input" placeholder="Incolla ST/PP o domanda CC:2022..."></textarea>
-        <button id="send-btn">Invia Query</button>
-        <div id="response"></div>
+    <div class="app-shell">
+        <header class="topbar">
+            <div>
+                <h1>TEST NUOVA CHAT IA</h1>
+                <p>Assistente valutatore Common Criteria — MVP demo</p>
+            </div>
+            <div class="status-badge">Locale</div>
+        </header>
+
+        <main class="chat-wrapper">
+            <section id="chat-messages" class="chat-messages" aria-live="polite">
+                <div class="message assistant">
+                    <div class="message-meta">Assistente</div>
+                    <div class="message-bubble">
+                        Ciao. Inserisci una domanda normativa oppure incolla un breve estratto da analizzare.
+                    </div>
+                </div>
+            </section>
+
+            <section class="composer">
+                <label for="query-input" class="sr-only">Scrivi la tua richiesta</label>
+                <textarea
+                    id="query-input"
+                    placeholder="Scrivi la tua domanda su CC:2022 / CEM:2022 oppure incolla un breve testo..."
+                    rows="3"
+                ></textarea>
+
+                <div class="composer-actions">
+                    <span class="composer-hint">Invio per inviare, Shift+Invio per andare a capo</span>
+                    <button id="send-btn" type="button">Invia</button>
+                </div>
+            </section>
+        </main>
     </div>
+
     <script src="/static/app.js"></script>
 </body>
 </html>

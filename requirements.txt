@@ -1,6 +1,7 @@
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.13.0
+alembic==1.16.2
 certifi==2026.4.22
 click==8.3.3
 fastapi==0.136.0
@@ -24,6 +25,7 @@ python-multipart==0.0.26
 PyYAML==6.0.3
 qdrant-client==1.17.1
 starlette==1.0.0
+sqlalchemy==2.0.35
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 urllib3==2.6.3
@@ -32,3 +34,4 @@ uvloop==0.22.1
 watchfiles==1.1.1
 websockets==16.0
 jinja2==3.1.4
+
