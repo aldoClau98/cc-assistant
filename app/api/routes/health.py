@@ -1,13 +1,28 @@
+"""
+Changelog
+- 2026-06-08: revisione iniziale endpoint health
+- 2026-06-08: rimosso timestamp statico
+- 2026-06-08: mantenuto output minimale per controllo operativo
+"""
+
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, status
 
 router = APIRouter()
 
-@router.get("/health", status_code=status.HTTP_200_OK, tags=["health"])
+
+@router.get("/health", status_code=status.HTTP_200_OK)
 async def health_check():
-    """Health check endpoint per CC-Assistant."""
+    """
+    Restituisce lo stato minimo del servizio.
+
+    L'endpoint serve per verificare rapidamente che l'API sia raggiungibile
+    e che il bootstrap applicativo sia attivo.
+    """
     return {
         "status": "ok",
-        "service": "CC-Assistant MVP",
+        "service": "cc-assistant",
         "version": "0.1.0",
-        "timestamp": "2026-05-11"
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }

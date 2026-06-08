@@ -1,0 +1,707 @@
+[
+  {
+    "id": "P1-001",
+    "question": "Qual è lo scopo di CC:2022 Part 1?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "1 Scope",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "stabilisce i concetti e i principi generali della valutazione di sicurezza IT",
+      "specifica il modello generale di valutazione fornito dalle varie parti dello standard",
+      "serve come base per la valutazione delle proprietà di sicurezza dei prodotti IT"
+    ],
+    "keywords": ["scope", "general concepts", "general model", "evaluation", "IT products"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-002",
+    "question": "Quali aspetti generali introduce Part 1 dei Common Criteria?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "1 Scope",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "introduce PP, PP-Modules, PP-Configurations, packages, ST e tipi di conformance",
+      "descrive l'organizzazione dei componenti di sicurezza nel modello",
+      "fornisce informazioni generali su CEM, Part 4 ed EAL definiti in Part 5"
+    ],
+    "keywords": ["PP", "ST", "conformance", "CEM", "Part 4", "EAL"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-003",
+    "question": "Quali sono le cinque parti di CC:2022?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "5.2.1 General",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "Part 1: Introduction and general model",
+      "Part 2: Security functional components",
+      "Part 3: Security assurance components",
+      "Part 4: Framework for the specification of evaluation methods and activities",
+      "Part 5: Pre-defined packages of security requirements"
+    ],
+    "keywords": ["Part 1", "Part 2", "Part 3", "Part 4", "Part 5"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-004",
+    "question": "Qual è il ruolo di Part 1 rispetto alle altre parti di CC:2022?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "1 Scope / 5.2.1 General",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è l'introduzione e il modello generale del CC",
+      "fornisce overview delle altre parti",
+      "definisce concetti, termini e contesto comuni all'intero standard"
+    ],
+    "keywords": ["introduction", "general model", "overview", "terms", "context"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-005",
+    "question": "Quali documenti sono citati nei riferimenti normativi di Part 1?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "2 Normative references",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "CC:2022 Part 2",
+      "CC:2022 Part 3",
+      "CEM:2022",
+      "ISO/IEC IEEE 24765"
+    ],
+    "keywords": ["Part 2", "Part 3", "CEM:2022", "ISO 24765"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-006",
+    "question": "Che cosa significa TOE?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.90 target of evaluation",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "TOE significa Target of Evaluation",
+      "è l'insieme di software, firmware e/o hardware eventualmente accompagnato da guidance",
+      "è l'oggetto della valutazione"
+    ],
+    "keywords": ["TOE", "Target of Evaluation", "subject of evaluation"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-007",
+    "question": "Che cosa significa TSF?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.92 TOE security functionality",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "TSF significa TOE Security Functionality",
+      "è la funzionalità combinata di hardware, software e firmware del TOE",
+      "è quella su cui si fa affidamento per l'applicazione corretta degli SFR"
+    ],
+    "keywords": ["TSF", "TOE security functionality", "SFR"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-008",
+    "question": "Che cosa significa SFR?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.78 security functional requirement",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "SFR significa Security Functional Requirement",
+      "è un requisito di sicurezza che contribuisce a soddisfare la SPD del TOE",
+      "è definito in uno ST o in un PP"
+    ],
+    "keywords": ["SFR", "security functional requirement", "SPD", "ST", "PP"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-009",
+    "question": "Che cosa significa SAR?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.76 security assurance requirement",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "SAR significa Security Assurance Requirement",
+      "riguarda condizioni e processi di sviluppo e consegna del TOE",
+      "riguarda anche le azioni richieste agli evaluator rispetto alle evidenze"
+    ],
+    "keywords": ["SAR", "security assurance requirement", "evaluator actions", "evidence"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-010",
+    "question": "Che cosa significa SPD?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.80 security problem definition",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "SPD significa Security Problem Definition",
+      "definisce in modo formale la natura e il perimetro della sicurezza che il TOE deve affrontare",
+      "include minacce, OSP e assumptions"
+    ],
+    "keywords": ["SPD", "security problem definition", "threats", "OSP", "assumptions"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-011",
+    "question": "Che cosa significa PP?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.68 Protection Profile",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "PP significa Protection Profile",
+      "è una dichiarazione implementation-independent dei bisogni di sicurezza",
+      "si riferisce a un tipo di TOE"
+    ],
+    "keywords": ["PP", "Protection Profile", "implementation-independent", "TOE type"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-012",
+    "question": "Che cosa significa ST?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.82 Security Target",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "ST significa Security Target",
+      "è una dichiarazione implementation-dependent dei requisiti di sicurezza",
+      "si riferisce a uno specifico TOE"
+    ],
+    "keywords": ["ST", "Security Target", "implementation-dependent", "specific TOE"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-013",
+    "question": "Che cosa significa EAL?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.39 evaluation assurance level",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "EAL significa Evaluation Assurance Level",
+      "è un package ben formato di SAR",
+      "rappresenta un punto su una scala predefinita di assurance"
+    ],
+    "keywords": ["EAL", "evaluation assurance level", "SAR", "assurance scale"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-014",
+    "question": "Che cosa significa EA?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.38 evaluation activity",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "EA significa Evaluation Activity",
+      "è un'attività derivata da una o più work units",
+      "i meccanismi di derivazione sono definiti in CC Part 4"
+    ],
+    "keywords": ["EA", "evaluation activity", "work units", "Part 4"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-015",
+    "question": "Che cosa significa EM?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.41 evaluation method",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "EM significa Evaluation Method",
+      "è un insieme di una o più evaluation activities",
+      "si applica in uno specifico contesto"
+    ],
+    "keywords": ["EM", "evaluation method", "evaluation activities", "specific context"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-016",
+    "question": "Che cosa significa CAP?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.20 composed assurance package",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "CAP significa Composed Assurance Package",
+      "è un assurance package composto prevalentemente da componenti della classe ACO",
+      "rappresenta un punto sulla scala predefinita dell'assurance di composizione"
+    ],
+    "keywords": ["CAP", "composed assurance package", "ACO", "composition assurance"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-017",
+    "question": "Che cosa significa OSP?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.65 organizational security policy",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "OSP significa Organizational Security Policy",
+      "è un insieme di regole, procedure o linee guida di sicurezza per un'organizzazione",
+      "può riguardare uno specifico operational environment"
+    ],
+    "keywords": ["OSP", "organizational security policy", "operational environment"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-018",
+    "question": "Che cosa significa PP-Configuration?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.69 Protection Profile Configuration",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è una dichiarazione implementation-independent dei bisogni di sicurezza per un TOE type",
+      "contiene almeno un PP",
+      "include anche un insieme addizionale non vuoto di PP e PP-Modules"
+    ],
+    "keywords": ["PP-Configuration", "implementation-independent", "PP", "PP-Module"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-019",
+    "question": "Che cosa significa PP-Module?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.71 Protection Profile module",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è una dichiarazione implementation-independent dei bisogni di sicurezza per un TOE type",
+      "è complementare a uno o più base PP",
+      "può essere complementare anche a base PP-Modules"
+    ],
+    "keywords": ["PP-Module", "base PP", "base PP-Module", "implementation-independent"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-020",
+    "question": "Come viene definito un Protection Profile in Part 1?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.68 Protection Profile / 10.1 General",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è implementation-independent",
+      "esprime bisogni/requisiti di sicurezza per un TOE type",
+      "serve come struttura generale di requisiti per una categoria di TOE"
+    ],
+    "keywords": ["Protection Profile", "implementation-independent", "TOE type"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-021",
+    "question": "Come viene definito un Security Target in Part 1?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.82 Security Target / 12.1 General",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è implementation-dependent",
+      "definisce i requisiti di sicurezza per uno specifico TOE",
+      "si basa su una security problem definition"
+    ],
+    "keywords": ["Security Target", "implementation-dependent", "specific TOE", "SPD"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-022",
+    "question": "Qual è la differenza tra PP e ST?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.68 / 3.82 / 5.2.2.3",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "il PP è implementation-independent e riguarda un TOE type",
+      "lo ST è implementation-dependent e riguarda uno specifico TOE",
+      "lo ST può mostrare conformità a uno o più PP"
+    ],
+    "keywords": ["PP", "ST", "implementation-independent", "implementation-dependent", "conformance"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-023",
+    "question": "Che cosa si intende per operational environment del TOE?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.63 operational environment",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è l'ambiente in cui il TOE opera",
+      "consiste in tutto ciò che è fuori dal boundary del TOE",
+      "fa parte del contesto di sicurezza del TOE"
+    ],
+    "keywords": ["operational environment", "outside TOE boundary", "context"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-024",
+    "question": "Che cosa si intende per threat agent?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.91 threat agent",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è un'entità",
+      "ha il potenziale di eseguire adverse actions",
+      "agisce sugli asset protetti dal TOE"
+    ],
+    "keywords": ["threat agent", "adverse actions", "assets"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-025",
+    "question": "Che cosa si intende per asset?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.4 asset",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è un'entità",
+      "alla quale il proprietario del TOE presume di attribuire valore",
+      "è qualcosa che la sicurezza del TOE mira a proteggere"
+    ],
+    "keywords": ["asset", "value", "owner", "TOE"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-026",
+    "question": "Che cosa si intende per assurance?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.6 assurance",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "sono grounds for confidence",
+      "riguarda il fatto che il TOE soddisfi gli SFR",
+      "esprime fiducia nella correttezza rispetto ai requisiti funzionali di sicurezza"
+    ],
+    "keywords": ["assurance", "confidence", "SFR"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-027",
+    "question": "Che cosa si intende per assurance package?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.7 assurance package",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è un named set di security assurance requirements",
+      "raggruppa SAR",
+      "un esempio è un EAL"
+    ],
+    "keywords": ["assurance package", "SAR", "EAL"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-028",
+    "question": "Che cosa si intende per attack potential?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.8 attack potential",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "misura lo sforzo necessario per sfruttare una vulnerabilità del TOE",
+      "dipende da proprietà dell'attaccante come expertise, risorse e motivazione",
+      "dipende anche da proprietà della vulnerabilità come window of opportunity e time to exposure"
+    ],
+    "keywords": ["attack potential", "effort", "vulnerability", "expertise", "resources"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-029",
+    "question": "Che cosa si intende per attack surface?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.9 attack surface",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è l'insieme delle interfacce logiche o fisiche verso un target",
+      "comprende i punti attraverso cui può essere tentato l'accesso al target e alle sue funzioni",
+      "può essere fisica o logica"
+    ],
+    "keywords": ["attack surface", "logical interfaces", "physical interfaces"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-030",
+    "question": "Che cosa si intende per evaluation activity?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.38 evaluation activity",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è un'attività derivata da una o più work units",
+      "è usata nel contesto della valutazione",
+      "la derivazione è collegata a Part 4"
+    ],
+    "keywords": ["evaluation activity", "work units", "Part 4"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-031",
+    "question": "Che cosa si intende per evaluation method?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.41 evaluation method",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è un insieme di una o più evaluation activities",
+      "si applica in uno specifico contesto",
+      "organizza le EA per la valutazione"
+    ],
+    "keywords": ["evaluation method", "evaluation activities", "specific context"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-032",
+    "question": "Che cosa si intende per evaluation scheme?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.42 evaluation scheme",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è l'insieme di regole, procedure e management per svolgere valutazioni di sicurezza di prodotti IT",
+      "implementa tutte le parti del CC",
+      "definisce il quadro operativo per le valutazioni"
+    ],
+    "keywords": ["evaluation scheme", "rules", "procedures", "management"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-033",
+    "question": "Che cosa si intende per evaluation authority?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.40 evaluation authority",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è il body che opera un evaluation scheme",
+      "stabilisce standard e monitora la qualità delle valutazioni",
+      "agisce all'interno di una specifica comunità o schema"
+    ],
+    "keywords": ["evaluation authority", "evaluation scheme", "quality"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-034",
+    "question": "Che cosa si intende per evaluator?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.45 evaluator",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "è l'individuo assegnato a svolgere valutazioni",
+      "opera secondo uno standard di valutazione e una metodologia associata",
+      "un esempio è usare CC con la metodologia del CEM"
+    ],
+    "keywords": ["evaluator", "evaluation standard", "methodology", "CEM"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-035",
+    "question": "Che cosa si intende per direct rationale?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.34 direct rationale",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è un tipo di PP, PP-Module o ST",
+      "gli elementi della SPD sono mappati direttamente agli SFR e possibilmente agli obiettivi per l'ambiente operativo",
+      "non include security objectives per il TOE"
+    ],
+    "keywords": ["direct rationale", "SPD", "SFR", "operational environment", "no TOE objectives"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-036",
+    "question": "Che cosa contiene una Security Problem Definition?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.80 security problem definition",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "definisce la natura e il perimetro della sicurezza da affrontare",
+      "contiene una combinazione di threats, OSPs e assumptions",
+      "riguarda TOE e operational environment"
+    ],
+    "keywords": ["SPD", "threats", "OSPs", "assumptions", "scope"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-037",
+    "question": "Quali elementi compongono la SPD?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.80 security problem definition",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "threats",
+      "organizational security policies",
+      "assumptions"
+    ],
+    "keywords": ["SPD elements", "threats", "OSPs", "assumptions"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-038",
+    "question": "Qual è la differenza tra threats, OSPs e assumptions?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "7.1.2 / 7.1.3 / 7.1.4 and 3.65 / 3.80",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "le threats sono eventi o azioni avverse da contrastare",
+      "le OSP sono regole o linee guida organizzative da far rispettare",
+      "le assumptions sono condizioni assunte vere per l'ambiente operativo"
+    ],
+    "keywords": ["threats", "OSP", "assumptions", "operational environment"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-039",
+    "question": "Che cosa sono i security objectives?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.79 security objective",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "sono statement of intent",
+      "servono a contrastare minacce identificate e/o soddisfare OSP e assumptions rilevanti",
+      "guidano la successiva definizione dei requisiti di sicurezza"
+    ],
+    "keywords": ["security objectives", "intent", "threats", "OSP", "assumptions"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-040",
+    "question": "Qual è la differenza tra security objectives for the TOE e security objectives for the operational environment?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "7.2.2 / 7.2.3",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "i security objectives for the TOE riguardano ciò che deve fare il TOE",
+      "quelli for the operational environment riguardano misure o condizioni esterne al TOE",
+      "insieme contribuiscono a trattare la SPD"
+    ],
+    "keywords": ["TOE objectives", "operational environment objectives", "SPD"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-041",
+    "question": "Che cosa si intende per exact conformance?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.46 exact conformance / 10.8 / 12.4",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è una relazione gerarchica tra PP o PP-Configuration e ST",
+      "tutti i requisiti nello ST sono tratti solo dal PP o dalla PP-Configuration",
+      "limita lo ST ai requisiti e al perimetro definiti dal PP o dalla PP-Configuration"
+    ],
+    "keywords": ["exact conformance", "ST", "PP", "PP-Configuration", "scope limitation"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-042",
+    "question": "Che cosa si intende per strict conformance?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.86 strict conformance / 10.6",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è una relazione gerarchica tra un PP e un PP/ST",
+      "tutti i requisiti del PP devono esistere anche nel PP/ST",
+      "il PP/ST può contenere requisiti aggiuntivi"
+    ],
+    "keywords": ["strict conformance", "PP", "PP/ST", "additional requirements"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-043",
+    "question": "Che cosa si intende per demonstrable conformance?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.29 demonstrable conformance / 10.7",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "è una relazione tra PP/ST e un PP oppure tra ST e PP-Configuration",
+      "il PP/ST fornisce una soluzione equivalente o più restrittiva",
+      "deve risolvere il generic security problem del PP o della PP-Configuration"
+    ],
+    "keywords": ["demonstrable conformance", "equivalent solution", "more restrictive", "generic security problem"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-044",
+    "question": "Qual è la differenza tra exact, strict e demonstrable conformance?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "3.29 / 3.46 / 3.86",
+    "difficulty": "hard",
+    "expected_answer_points": [
+      "exact conformance limita lo ST ai requisiti del PP o della PP-Configuration",
+      "strict conformance richiede che tutti i requisiti del PP siano presenti ma consente aggiunte",
+      "demonstrable conformance consente una soluzione equivalente o più restrittiva al problema di sicurezza"
+    ],
+    "keywords": ["exact", "strict", "demonstrable", "differences"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-045",
+    "question": "Chi sono i principali gruppi di destinatari dei Common Criteria?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "5.2.2.1 General",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "consumers o risk owners",
+      "developers",
+      "technical working groups",
+      "evaluators",
+      "others"
+    ],
+    "keywords": ["audience", "consumers", "developers", "technical working groups", "evaluators"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-046",
+    "question": "In che modo i consumers o risk owners usano i risultati di una valutazione?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "5.2.2.2 Consumers (Risk owners)",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "usano i risultati per decidere se un TOE soddisfa i loro bisogni di sicurezza",
+      "possono confrontare diversi TOE",
+      "usano il PP come struttura implementation-independent per esprimere requisiti di sicurezza"
+    ],
+    "keywords": ["consumers", "risk owners", "compare TOEs", "PP"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-047",
+    "question": "In che modo gli sviluppatori usano il Security Target nel processo di valutazione?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "5.2.2.3 Developers",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "gli sviluppatori preparano e usano lo ST per identificare i requisiti di sicurezza del loro TOE",
+      "lo ST è un costrutto implementation-dependent",
+      "lo ST può conformare a uno o più PP per mostrare che il TOE soddisfa i requisiti dei consumer"
+    ],
+    "keywords": ["developers", "Security Target", "implementation-dependent", "PP conformance"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-048",
+    "question": "In che modo i technical working groups usano PPs, PP-Modules e PP-Configurations?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "5.2.2.4 Technical working groups",
+    "difficulty": "easy",
+    "expected_answer_points": [
+      "li usano per preparare e sviluppare PPs, PP-Modules, PP-Configurations, packages e documenti di supporto",
+      "servono a strutturare requisiti e guidance per specifici TOE type o contesti",
+      "i gruppi possono includere consumer, developer, evaluator e accademici"
+    ],
+    "keywords": ["technical working groups", "PP", "PP-Module", "PP-Configuration", "supporting documents"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-049",
+    "question": "Che rapporto c’è tra il CEM e i Common Criteria secondo Part 1?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "1 Scope / Introduction / 5.2.1 General",
+    "difficulty": "medium",
+    "expected_answer_points": [
+      "il CEM fornisce la baseline methodology per le valutazioni di sicurezza IT secondo il CC",
+      "Part 1 fornisce informazioni generali sui metodi di valutazione dati nel CEM",
+      "il CEM è un documento normativamente referenziato da Part 1"
+    ],
+    "keywords": ["CEM", "baseline methodology", "normative reference", "evaluation"],
+    "status": "pending"
+  },
+  {
+    "id": "P1-050",
+    "question": "Che rapporto c’è tra evaluation activities, evaluation methods, CEM e CC Part 4?",
+    "source_document": "CC:2022 Part 1",
+    "source_section": "1 Scope / 3.38 / 3.41 / references to Part 4",
+    "difficulty": "hard",
+    "expected_answer_points": [
+      "le evaluation activities sono derivate da work units",
+      "gli evaluation methods raggruppano una o più evaluation activities in uno specifico contesto",
+      "CC Part 4 fornisce guidance per derivare EA ed EM dal CEM"
+    ],
+    "keywords": ["evaluation activities", "evaluation methods", "Part 4", "CEM", "work units"],
+    "status": "pending"
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "protection profile": [
+    "pp",
+    "profilo di protezione"
+  ],
+  "security target": [
+    "st",
+    "target di sicurezza",
+    "obiettivo di sicurezza documentale"
+  ],
+  "target of evaluation": [
+    "toe",
+    "oggetto della valutazione"
+  ],
+  "toe security functionality": [
+    "tsf",
+    "funzionalita di sicurezza del toe"
+  ],
+  "security functional requirement": [
+    "sfr",
+    "requisito funzionale di sicurezza",
+    "requisiti funzionali di sicurezza"
+  ],
+  "security assurance requirement": [
+    "sar",
+    "requisito di assurance",
+    "requisito di garanzia",
+    "requisiti di assurance",
+    "requisiti di garanzia"
+  ],
+  "security problem definition": [
+    "spd",
+    "definizione del problema di sicurezza"
+  ],
+  "evaluation assurance level": [
+    "eal",
+    "livello di assurance della valutazione"
+  ],
+  "evaluation activity": [
+    "ea",
+    "attivita di valutazione",
+    "attivita valutativa"
+  ],
+  "evaluation method": [
+    "em",
+    "metodo di valutazione",
+    "metodologia di valutazione"
+  ],
+  "organizational security policy": [
+    "osp",
+    "politica di sicurezza organizzativa"
+  ],
+  "operational environment": [
+    "ambiente operativo"
+  ],
+  "work units": [
+    "unita di lavoro"
+  ],
+  "strict conformance": [
+    "conformita stretta",
+    "conformita strict"
+  ],
+  "exact conformance": [
+    "conformita esatta",
+    "conformita exact"
+  ],
+  "demonstrable conformance": [
+    "conformita dimostrabile",
+    "conformita demonstrable"
+  ],
+  "assumptions": [
+    "assunzioni"
+  ],
+  "threats": [
+    "minacce"
+  ],
+  "security objectives": [
+    "obiettivi di sicurezza"
+  ],
+  "evaluation scheme": [
+    "schema di valutazione"
+  ],
+  "evaluation authority": [
+    "autorita di valutazione"
+  ],
+  "evaluator": [
+    "valutatore"
+  ],
+  "composed assurance package": [
+    "cap",
+    "pacchetto di assurance composto"
+  ],
+  "extended component": [
+    "componente esteso",
+    "componenti estesi"
+  ],
+  "security objective": [
+    "obiettivo di sicurezza"
+  ],
+  "security function": [
+    "funzione di sicurezza",
+    "funzioni di sicurezza"
+  ],
+  "rationale": [
+    "razionale",
+    "giustificazione"
+  ]
+}

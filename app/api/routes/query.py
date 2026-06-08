@@ -1,5 +1,9 @@
-# Endpoint POST /api/query per l'MVP.
-# Qui arriva la domanda dell'utente dalla UI o da Swagger.
+"""
+Changelog
+- 2026-06-08: revisione iniziale endpoint POST /api/query
+- 2026-06-08: aggiunta validazione difensiva dell'input
+- 2026-06-08: mantenuta risposta stub per MVP
+"""
 
 import logging
 from uuid import uuid4
@@ -10,43 +14,56 @@ from sqlalchemy.orm import Session
 from app.api.schemas.query import QueryRequest, QueryResponse
 from app.db.sqlite import get_db, get_session_queries, save_query
 
-# Router dedicato alle query dell'assistente.
-# In main.py viene montato sotto /api, quindi la route finale è /api/query/
 router = APIRouter(prefix="/query", tags=["query"])
+
+logger = logging.getLogger(__name__)
 
 
 @router.post("/", response_model=QueryResponse, status_code=status.HTTP_200_OK)
-async def query_endpoint(request: QueryRequest, db: Session = Depends(get_db)):
+async def query_endpoint(
+    request: QueryRequest,
+    db: Session = Depends(get_db),
+) -> QueryResponse:
     """
-    Riceve una query utente, salva la richiesta in SQLite
-    e restituisce una risposta stub.
-    """
-    if not request.text.strip():
-        raise HTTPException(status_code=400, detail="Text required")
+    Riceve una query utente, recupera uno storico minimo di sessione,
+    salva la richiesta nel database e restituisce una risposta stub.
 
-    # Se l'utente non passa session_id, ne generiamo uno.
+    In questa fase MVP la logica di retrieval e generazione reale
+    verrà integrata in uno step successivo.
+    """
+    text = request.text.strip()
+    if not text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Il campo 'text' non può essere vuoto.",
+        )
+
     session_id = request.session_id or str(uuid4())
 
-    # Recupera memoria breve per debug / step successivi.
-    history = get_session_queries(db, session_id=session_id, limit=3)
-
-    logging.info(
-        f"Query ricevuta: {request.text[:50]}... | session_id={session_id} | history={len(history)}"
+    history = get_session_queries(
+        db=db,
+        session_id=session_id,
+        limit=3,
     )
 
-    # Stub MVP: in sprint successivo verrà sostituito con retriever + Ollama.
-    answer = f"Risposta per '{request.text[:100]}...' [CC:2022/CEM:2022]"
+    logger.info(
+        "Query ricevuta | session_id=%s | history=%s | preview=%s",
+        session_id,
+        len(history),
+        text[:80],
+    )
 
-    # Salva query e risposta nel DB.
+    answer = f"Risposta MVP per: {text[:100]}"
+
     save_query(
         db=db,
         session_id=session_id,
-        query_text=request.text,
+        query_text=text,
         response=answer,
     )
 
     return QueryResponse(
         answer=answer,
-        sources=["CC:2022 §8.3", "CEM:2022 §4.2"],
-        references=f"Refs MVP | session_id={session_id}"
+        sources=["CC:2022 Part 1", "CEM:2022"],
+        references=f"session_id={session_id}",
     )
