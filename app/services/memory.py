@@ -1,8 +1,23 @@
-"""
-Changelog
-- 2026-06-08: file creato come placeholder per sprint successivo
-"""
+from __future__ import annotations
 
-# Questo modulo verrà implementato in una fase successiva del progetto.
-# In questa fase il backend usa ancora una risposta stub e non richiama
-# questo servizio in modo operativo.
+from collections import deque
+from typing import Deque, Dict, List
+
+
+class ConversationMemory:
+    def __init__(self, max_items: int = 3) -> None:
+        self._items: Deque[Dict[str, str]] = deque(maxlen=max_items)
+
+    def add(self, user_text: str, assistant_text: str) -> None:
+        self._items.append(
+            {
+                "user": user_text.strip(),
+                "assistant": assistant_text.strip(),
+            }
+        )
+
+    def get_recent(self) -> List[Dict[str, str]]:
+        return list(self._items)
+
+    def clear(self) -> None:
+        self._items.clear()

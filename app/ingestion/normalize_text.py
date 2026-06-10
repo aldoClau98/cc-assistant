@@ -1,36 +1,39 @@
 """
 app/ingestion/normalize_text.py
 
-Versione 3 - normalizzazione specifica per CC:2022 Part 1
+Versione 4 - normalizzazione specifica per CC:2022 Part 1
 
 Obiettivo:
-- ottenere un testo normalizzato adatto al retrieval di base su un solo documento;
-- eliminare TOC/front matter residue prima dell'inizio reale del corpo normativo;
-- preservare la gerarchia delle sezioni e delle definizioni, che servirà al chunker.
+- ottenere un testo normalizzato adatto al retrieval di base;
+- eliminare front matter e residui di indice prima del corpo normativo;
+- preservare la struttura del documento utile al chunking.
 
-Principio guida:
-- meno "pulizia generica";
-- più regole mirate al documento CC2022PART1R1.pdf.
-
-Changelog v3:
-- aggiunto taglio esplicito del preambolo fino a "1 Scope";
-- aggiunta rimozione di blocchi TOC iniziali residui;
-- aggiunta normalizzazione prudente di trattini e parole spaziate male;
-- preservate le intestazioni numerate principali;
-- arricchiti metadata con start_anchor e normalization_profile.
+Changelog v4:
+- mantenuta normalizzazione mirata al documento CC2022 Part 1;
+- resi robusti i path tramite PROJECT_ROOT;
+- preservata la gerarchia minima utile al chunker;
+- mantenuti metadata semplici ma utili per tracciabilità e debug.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
 import json
 import re
-from typing import Dict, Any, List
+from pathlib import Path
+from typing import Any, Dict, List
 
-INPUT_FILE = Path("data/processed/documents/loaded_documents.json")
-OUTPUT_FILE = Path("data/processed/normalized/normalized_documents.json")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+INPUT_FILE = PROJECT_ROOT / "data" / "processed" / "documents" / "loaded_documents.json"
+OUTPUT_FILE = PROJECT_ROOT / "data" / "processed" / "normalized" / "normalized_documents.json"
 
-TARGET_DOC_TITLE = "CC:2022 Part 1 - Introduction and general model"
+TARGET_TITLES = {
+    "CC2022PART1R1",
+    "CC:2022 Part 1 - Introduction and general model",
+}
+
+TARGET_FILENAMES = {
+    "CC2022PART1R1.PDF",
+}
 
 
 def normalize_line_endings(text: str) -> str:
@@ -38,11 +41,6 @@ def normalize_line_endings(text: str) -> str:
 
 
 def fix_hyphenation(text: str) -> str:
-    """
-    Unisce parole spezzate a fine riga:
-    exam-
-    ple -> example
-    """
     return re.sub(r"([A-Za-z0-9])-\n([A-Za-z0-9])", r"\1\2", text)
 
 
@@ -60,7 +58,7 @@ def remove_page_markers(text: str) -> str:
 
 def remove_repetitive_headers_and_footers(text: str) -> str:
     lines = text.split("\n")
-    cleaned = []
+    cleaned: List[str] = []
 
     header_patterns = [
         r"^\s*November\s+2022\s+CC:2022.*$",
@@ -68,10 +66,6 @@ def remove_repetitive_headers_and_footers(text: str) -> str:
         r"^\s*Contents\s*$",
         r"^\s*Foreword\s*$",
         r"^\s*Legal notice\s*$",
-        r"^\s*Introduction\s*$",
-        r"^\s*Scope\s*$",
-        r"^\s*Normative references\s*$",
-        r"^\s*Terms and definitions\s*$",
     ]
 
     for line in lines:
@@ -93,24 +87,13 @@ def remove_repetitive_headers_and_footers(text: str) -> str:
 
 
 def remove_toc_like_lines(text: str) -> str:
-    """
-    Rimuove righe tipiche dell'indice.
-    Qui siamo intenzionalmente conservativi: il vero filtro forte è il taglio fino a 1 Scope.
-    """
     lines = text.split("\n")
-    cleaned = []
+    cleaned: List[str] = []
 
     for line in lines:
         stripped = line.strip()
 
         if re.search(r"\.{5,}", stripped):
-            continue
-
-        if re.match(r"^\d+(\.\d+)+\s+.+$", stripped) and len(stripped) < 120:
-            # Pattern frequente di TOC tipo "7.3.2 Security Functional Requirements"
-            # Lo rimuoviamo solo nella fase pre-anchor; dopo il taglio a 1 Scope questo caso
-            # diventa molto meno pericoloso.
-            cleaned.append(line)
             continue
 
         cleaned.append(line)
@@ -119,14 +102,9 @@ def remove_toc_like_lines(text: str) -> str:
 
 
 def repair_common_spacing_artifacts(text: str) -> str:
-    """
-    Correzioni leggere e ad alta confidenza.
-    Evitiamo sostituzioni troppo creative.
-    """
     replacements = {
         "PP -Configuration": "PP-Configuration",
         "PP -Module": "PP-Module",
-        "non-exclusive": "non-exclusive",
         "R evision": "Revision",
         "Methodolog y": "Methodology",
         "Organizati on": "Organization",
@@ -140,32 +118,23 @@ def repair_common_spacing_artifacts(text: str) -> str:
     for old, new in replacements.items():
         text = text.replace(old, new)
 
-    # Riduce spazi anomali prima della punteggiatura.
     text = re.sub(r"\s+([,.;:])", r"\1", text)
-
-    # Riduce doppi spazi interni.
     text = re.sub(r"[ \t]{2,}", " ", text)
 
     return text
 
 
 def cut_to_real_body_start(text: str) -> str:
-    """
-    Regola chiave v3:
-    il corpo utile per il benchmark deve partire dalla prima sezione reale: "1 Scope".
-    """
     anchor_patterns = [
         r"\n1\s+Scope\s*\n",
-        r"\nCommon Criteria for Information Technology Security\s+Evaluation\s+—\s+Part 1: Introduction and general model\s*\n1\s+Scope\s*\n",
+        r"^1\s+Scope\s*$",
     ]
 
     for pattern in anchor_patterns:
-        match = re.search(pattern, text, flags=re.IGNORECASE)
+        match = re.search(pattern, text, flags=re.IGNORECASE | re.MULTILINE)
         if match:
-            start_idx = match.start()
-            return text[start_idx:].strip()
+            return text[match.start():].strip()
 
-    # fallback prudente: se non troviamo 1 Scope, restituiamo il testo pulito.
     return text.strip()
 
 
@@ -177,11 +146,10 @@ def normalize_inline_spacing(text: str) -> str:
 
 
 def collapse_excessive_newlines(text: str) -> str:
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
-def normalize_text(text: str) -> str:
+def normalize_text_content(text: str) -> str:
     text = normalize_line_endings(text)
     text = fix_hyphenation(text)
     text = remove_page_markers(text)
@@ -197,8 +165,6 @@ def normalize_text(text: str) -> str:
 def detect_start_anchor(normalized_text: str) -> str:
     if normalized_text.startswith("1 Scope"):
         return "1 Scope"
-    if normalized_text.startswith("Common Criteria for Information Technology Security"):
-        return "Document title + 1 Scope"
     return "unknown"
 
 
@@ -209,7 +175,7 @@ def enrich_document_metadata(doc: Dict[str, Any], normalized_text: str) -> Dict[
     metadata = dict(enriched.get("metadata", {}))
     metadata["character_count"] = len(normalized_text)
     metadata["paragraph_count"] = len([p for p in normalized_text.split("\n\n") if p.strip()])
-    metadata["normalization_profile"] = "v3_part1_single_document"
+    metadata["normalization_profile"] = "v4_part1_single_document"
     metadata["start_anchor"] = detect_start_anchor(normalized_text)
 
     enriched["metadata"] = metadata
@@ -217,16 +183,13 @@ def enrich_document_metadata(doc: Dict[str, Any], normalized_text: str) -> Dict[
 
 
 def filter_target_documents(documents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    In v3 ci aspettiamo già un solo documento, ma manteniamo un guard rail ulteriore.
-    """
     filtered = []
 
     for doc in documents:
-        title = doc.get("title", "")
-        filename = doc.get("metadata", {}).get("filename", "")
+        title = str(doc.get("title", "")).strip()
+        filename = str(doc.get("filename", "")).strip().upper()
 
-        if title == TARGET_DOC_TITLE or filename.upper() == "CC2022PART1R1.PDF":
+        if title in TARGET_TITLES or filename in TARGET_FILENAMES:
             filtered.append(doc)
 
     return filtered
@@ -245,8 +208,8 @@ def main() -> None:
     normalized_documents = []
 
     for doc in target_documents:
-        normalized = normalize_text(doc.get("text", ""))
-        enriched_doc = enrich_document_metadata(doc, normalized)
+        normalized_text = normalize_text_content(doc.get("text", ""))
+        enriched_doc = enrich_document_metadata(doc, normalized_text)
         normalized_documents.append(enriched_doc)
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
