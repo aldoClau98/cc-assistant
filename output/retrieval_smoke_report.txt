@@ -1,0 +1,464 @@
+PROJECT_ROOT: /home/aldo/workspace/cc-assistant
+
+================================================================================
+QUERY: terms and definitions
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.8378806333333333
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0002
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: terms and definitions
+retrieval_weak: False
+text: Terms and definitions 3 Terms and definitions For the purposes of this document, the terms and definitions given in CC Part 2, CC Part 3, the CEM, ISO 24765, and the following apply. ISO and IEC maintain terminology databases for use in standardization at the following addresses: — ISO Online browsi...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.7689129333333333
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0025
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: terminology
+retrieval_weak: False
+text: Terms and definitions 3.93 TOE type set of characteristics common to a group of target of evaluations (TOEs) (3.90) Note 1 to entry: The TOE type can be more explicitly defined in a protection profile (PP) (3.68). 3.94 translation process of describing security requirements in a standardized languag...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.7350257333333332
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0234
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: terminology
+retrieval_weak: False
+text: The TOE type definition often includes a characterization of the TOE software and hardware boundaries. EXAMPLE This example of TOE type description is drawn from the Security IC Protection Profile: “The Target of Evaluation (TOE) is a security integrated circuit (security IC) which is composed of a ...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.7328561333333333
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0014
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: terms and definitions
+retrieval_weak: False
+text: Terms and definitions 3.49 external entity user human technical system or one of its components interacting with the target of evaluation (TOE) (3.90) from outside of the TOE boundary 3.50 family 〈taxonomy〉 set of components that shares a similar goal but differs in emphasis or rigour 3.51 functiona...
+
+================================================================================
+QUERY: security functional requirements
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.9227102999999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0240
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security requirements
+retrieval_weak: False
+text: B.3.7 Security requirements (APE_REQ) B.3.7.1 General The security requirements consist of two groups of requirements: a) the security functional requirements (SFRs): a translation of the security objectives for the TOE into a standardized language; b) the security assurance requirements (SARs): a d...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.9159164
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0256
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security functional requirements
+retrieval_weak: False
+text: It can happen that some security objectives of the PP-Module cover also SPD-elements of the PPModule Base that do not belong to the SPD o f the PP-Module itself. This information is not required but may be provided in application notes. C.2.2.8 Extended functional components definition This section ...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.9036793999999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0082
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security requirements
+retrieval_weak: False
+text: Specifying security requirements The amount of assurance obtained through an evaluation is defined by the SARs, and whether this amount of assurance is sufficient to risk-owners using the ST is described in the explanation given for choosing these SARs.  Security components 8 Security components 8.1...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.8999827
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0080
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security functional requirements
+retrieval_weak: False
+text: Specifying security requirements 7.3.4 Security requirements: conclusion In the SPD section of a functional package/PP/PP-Module/ST, the security problem is defined as consisting of the SPD-elements: threats, OSPs and assumptions. In the security objectives section of the functional package/PP/PP-Mo...
+
+================================================================================
+QUERY: security assurance requirements
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.9000051
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0082
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security assurance requirements
+retrieval_weak: False
+text: Specifying security requirements The amount of assurance obtained through an evaluation is defined by the SARs, and whether this amount of assurance is sufficient to risk-owners using the ST is described in the explanation given for choosing these SARs.  Security components 8 Security components 8.1...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.8678279
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0240
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security assurance requirements
+retrieval_weak: False
+text: B.3.7 Security requirements (APE_REQ) B.3.7.1 General The security requirements consist of two groups of requirements: a) the security functional requirements (SFRs): a translation of the security objectives for the TOE into a standardized language; b) the security assurance requirements (SARs): a d...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.8641876
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0077
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security assurance requirements
+retrieval_weak: False
+text: Specifying security requirements B. Selection-based requirements Packages, PPs and PP-Modules may identify a set of selection-based SFRs. In this case, the author additionally ensures that the package/PP/PP-Module clearly indicates the dependencies between a particular selection in a security functi...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.8571724999999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0146
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: security assurance requirements
+retrieval_weak: False
+text: Modular requirements construction  Figure 5 — Example of PP-Configuration 11.3.3 Usage of PP-Configurations Figure 6 shows the usage of single and multi -assurance PP-Configurations. Figure 7 gives the detail of PP-Configuration components. Figure 8 shows the assurance classes that are used for eval...
+
+================================================================================
+QUERY: attack potential
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.8079254999999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0208
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: attack potential evaluation
+retrieval_weak: False
+text: The ETR_COMP sh all provide an overview of the sites involved in the development and production of the base component, including the role of each site and the date of the latest audit. e) information about the penetration testing of the base component including the consid ered attack paths and summa...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.78849323
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0003
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: attack potential evaluation
+retrieval_weak: False
+text: Some of these policies can be related to the functionality of the TOE, while others can be related to the operational environment (3.63). 3.3 adverse action action (3.1) performed by a threat agent (3.91) on an asset (3.4) 3.4 asset entity (3.36) that the owner of the target of evaluation (TOE) (3.9...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.7819912599999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0019
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: attack potential evaluation
+retrieval_weak: False
+text: Terms and definitions 3.74 residual vulnerability weakness that cannot be exploited in the operational environment (3.63) for the target of evaluation (TOE) (3.90), but that can be used to violate the security functional requirements (SFRs) (3.78) by an attacker with greater attack potential (3.8) t...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.7261369000000001
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0024
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: attack potential evaluation
+retrieval_weak: False
+text: 3.90 target of evaluation TOE set of software, firmware and/or hardware possibly accompanied by guidance, which is the subject of an evaluation 3.91 threat agent entity (3.36) that has potential to exercise adverse actions (3.3) on assets (3.4) protected by the target of evaluation (TOE) (3.90) 3.92...
+
+================================================================================
+QUERY: threat agent
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.8607113499999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0059
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: threat agents
+retrieval_weak: False
+text: A PP with threats does not need to have OSPs and vice versa. Also, any PP can omit assumptions. NOTE 3 Where the TOE is physically distributed, it is preferable to discuss the relevant threats, OSPs and assumptions separately for distinct domains of the TOE operational environment. 7.1.2 Threats The...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.83589376
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0068
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: threat agents
+retrieval_weak: False
+text: EXAMPLE Examples of removing a threat are: — removing the ability to execute the adverse action from the threat agent; — moving, changing, or protecting the asset in such a way that the adverse action is no longer applicable to it; — removing the threat agent, e.g. removing machines from a network t...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.7220629000000001
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0003
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: adverse action threat agent
+retrieval_weak: False
+text: Some of these policies can be related to the functionality of the TOE, while others can be related to the operational environment (3.63). 3.3 adverse action action (3.1) performed by a threat agent (3.91) on an asset (3.4) 3.4 asset entity (3.36) that the owner of the target of evaluation (TOE) (3.9...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.71424264
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0044
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: threat agent
+retrieval_weak: False
+text: General model  Figure 1 — Security concepts and relationships Safeguarding assets of interest is the responsibility of owners who place value on those assets. Actual or presumed threat agents can also place value on the assets and seek to abuse assets in a manner contrary to the interests of the own...
+
+================================================================================
+QUERY: TOE type
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.7994075
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0234
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: TOE type
+retrieval_weak: False
+text: The TOE type definition often includes a characterization of the TOE software and hardware boundaries. EXAMPLE This example of TOE type description is drawn from the Security IC Protection Profile: “The Target of Evaluation (TOE) is a security integrated circuit (security IC) which is composed of a ...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.7647742
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0276
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: TOE type
+retrieval_weak: False
+text: EXAMPLE Examples of misleading TOE types include: — certain functionality can be expected of the TOE because of its TOE type, but the TOE does not have this functionality; Examples include: — an ATM-card type of TOE, which does not support any identification/authentication functionality; — a firewal...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.7314713
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0123
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: TOE type
+retrieval_weak: False
+text: A PP-Module shall define one or several PP-Module Base(s) which may be required to be used with the PP-Module in a PP-Configuration. A PP-Module shall specify the TOE types relative to each of its PP-Module Bases. A PP-Module may introduce new SPD -elements and objectives and may also refine some of...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.7088301
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0293
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: TOE type
+retrieval_weak: False
+text: In principle that means that the ST can contain statements that vary from the PP/PP-Configuration, provided that overall the ST levies the same or more restrictions on the TOE, and the same or less restrictions on the operational environment of the TOE. It is also possible for a PP to be used as a t...
+
+================================================================================
+QUERY: security problem definition
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.8767571
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0058
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: security problem definition
+retrieval_weak: False
+text: Specifying security requirements 7 Specifying security requirements 7.1 Security problem definition (SPD) 7.1.1 General The SPD defines the security problem that is to be addressed and may appear in PPs, PP-Modules and STs. The SPD is, as far as the CC is concerned, axiomatic, i.e. the process of de...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.8123009
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0113
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: security problem definition
+retrieval_weak: False
+text: 10.6 Additional requirements specific to strict conformance 10.6.1 Requirements for the security problem definition (SPD) The PP/ST shall contain the SPD of the PP and may specify additional threats and OSPs; it shall contain all assumptions as defined in the PP, with two possible exceptions as expl...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.79948306
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0112
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: security problem definition
+retrieval_weak: False
+text: Protection Profiles (PPs) 10.5.2 Security problem definition (SPD) The conformance rationale in the PP/ST shall demonstrate that the SPD in the PP/ST is equivalent or more restrictive than the SPD in the PP, i.e.: — all TOEs that meet the SPD in the PP/ST also meet the SPD in the PP; — all operation...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.7526564
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0063
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: security problem definition
+retrieval_weak: False
+text: The security objectives are in natural language; b) divide this solution into two part -wise solutions, that reflect the roles of the TOE and its operational environment to address each part of the problem. In a ST the high -level security solution, as described by the security objectives, is divide...
+
+================================================================================
+QUERY: evaluation assurance level
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.89961107
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0221
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: evaluation assurance level
+retrieval_weak: False
+text: Multi-assurance evaluation focuses on TOEs where different assurance needs apply to different parts of the security functionality (the sub -TSFs) while ensuring a global assurance level for the entire TOE. Before the introduction of multi-assurance, such needs would have forced a sponsor  Compositio...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.8673523999999999
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0220
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: evaluation assurance level
+retrieval_weak: False
+text: In summary, composed and composite evaluations r efer to evaluation processes which are particularly suitable for multi -actor TOEs and allows the reuse of previous evaluation results, while multi-assurance refers to a property of some TOEs in the context of a particular security problem and operati...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.8209917333333334
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0173
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: evaluation assurance level
+retrieval_weak: False
+text: Evaluation and evaluation results For a multi -assurance ST, the ASE requirements, given in CC Part 3, ensure that the ST is conformant to a multi-assurance PP-Configuration which satisfies ACE assurance requirements. This means that the organization of the TSF in sub -TSFs and the sets of SARs that...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.8095020333333334
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0081
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: evaluation assurance level
+retrieval_weak: False
+text: The operational environment itself is not within the scope of the evaluation, although when the AGD assurance c lass is included in a ST then the TOE guidance shall fully reflect these security objectives for the operational environment and is assessed as part of the evaluation using the AGD class. ...
+
+================================================================================
+QUERY: protection profile
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.736287
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0008
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: protection profile
+retrieval_weak: False
+text: Terms and definitions 3.29 demonstrable conformance relation between a protection profile (PP) (3.68)/security target (3.82) (PP/ST) and a PP, or an ST and a PP-Configuration (3.69), where the PP/ST provides an equivalent or more restrictive solution that solves the generic security problem in the P...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.73094356
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0025
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: protection profile
+retrieval_weak: False
+text: Terms and definitions 3.93 TOE type set of characteristics common to a group of target of evaluations (TOEs) (3.90) Note 1 to entry: The TOE type can be more explicitly defined in a protection profile (PP) (3.68). 3.94 translation process of describing security requirements in a standardized languag...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.63855284
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0003
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: protection profile
+retrieval_weak: False
+text: Some of these policies can be related to the functionality of the TOE, while others can be related to the operational environment (3.63). 3.3 adverse action action (3.1) performed by a threat agent (3.91) on an asset (3.4) 3.4 asset entity (3.36) that the owner of the target of evaluation (TOE) (3.9...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.57989573
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0069
+title: CC:2022 Part 1 - Introduction and general model
+query_type: definitional
+matched_query_variant: protection profile
+retrieval_weak: True
+text: Specifying security requirements Examples of mitigating the effects of a threat are: — making frequent back-ups of the asset; — obtaining spare copies of an asset; — insuring an asset; — ensuring that successful adverse actions are always timely detected, so that appropriate action can be taken. 7.2...
+
+================================================================================
+QUERY: residual vulnerability
+================================================================================
+Numero risultati: 4
+OK: k=4 rispettato
+
+--- Result 1 ---
+OK: campi presenti
+score: 0.80537964
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0019
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: residual vulnerability
+retrieval_weak: False
+text: Terms and definitions 3.74 residual vulnerability weakness that cannot be exploited in the operational environment (3.63) for the target of evaluation (TOE) (3.90), but that can be used to violate the security functional requirements (SFRs) (3.78) by an attacker with greater attack potential (3.8) t...
+
+--- Result 2 ---
+OK: campi presenti
+score: 0.6558195400000001
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0208
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: residual vulnerability
+retrieval_weak: False
+text: The ETR_COMP sh all provide an overview of the sites involved in the development and production of the base component, including the role of each site and the date of the latest audit. e) information about the penetration testing of the base component including the consid ered attack paths and summa...
+
+--- Result 3 ---
+OK: campi presenti
+score: 0.6473286
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0303
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: residual vulnerability
+retrieval_weak: False
+text: Security techniques — Refining software vulnerability analysis under ISO/IEC 15408 and ISO/IEC 18045 [15] ISO/IEC TR 22216, Information security, cybersecurity and privacy protection — New concepts and changes in ISO/IEC 15408:2022 and ISO/IEC 18045:2022 [16] ISO/IEC 27001, Information technology — ...
+
+--- Result 4 ---
+OK: campi presenti
+score: 0.59758615
+chunk_id: cc_2022:CC2022PART1R1.pdf::chunk_0044
+title: CC:2022 Part 1 - Introduction and general model
+query_type: valuative
+matched_query_variant: residual vulnerability
+retrieval_weak: True
+text: General model  Figure 1 — Security concepts and relationships Safeguarding assets of interest is the responsibility of owners who place value on those assets. Actual or presumed threat agents can also place value on the assets and seek to abuse assets in a manner contrary to the interests of the own...
+
+================================================================================
+ESITO FINALE: OK - retrieval smoke test completato

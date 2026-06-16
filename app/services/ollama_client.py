@@ -1,73 +1,55 @@
 from __future__ import annotations
 
 import os
-from typing import List, Dict
 
 import requests
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-CHAT_MODEL = os.getenv("CHAT_MODEL", "novaforgeai/phi3:mini-optimized")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "llama3.2:latest")
+OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "300"))
+
+
+def _safe_response_text(response: requests.Response) -> str:
+    try:
+        return response.text.strip()
+    except Exception:
+        return "<response body non disponibile>"
 
 
 def generate_answer(prompt: str, system_prompt: str) -> str:
-    response = requests.post(
-        f"{OLLAMA_BASE_URL}/api/generate",
-        json={
-            "model": CHAT_MODEL,
-            "prompt": prompt,
-            "system": system_prompt,
-            "stream": False,
-        },
-        timeout=300,
-    )
-    response.raise_for_status()
+    payload = {
+        "model": CHAT_MODEL,
+        "prompt": prompt,
+        "system": system_prompt,
+        "stream": False,
+    }
 
-    data = response.json()
-    answer = data.get("response", "").strip()
+    try:
+        response = requests.post(
+            f"{OLLAMA_BASE_URL}/api/generate",
+            json=payload,
+            timeout=OLLAMA_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Errore di connessione verso Ollama: {exc}") from exc
 
+    if response.status_code >= 400:
+        raise RuntimeError(
+            f"Ollama ha restituito HTTP {response.status_code} sul modello "
+            f"'{CHAT_MODEL}'. Body: {_safe_response_text(response)}"
+        )
+
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise RuntimeError(
+            f"Ollama ha restituito una risposta non JSON valida: {_safe_response_text(response)}"
+        ) from exc
+
+    answer = (data.get("response") or "").strip()
     if not answer:
-        raise RuntimeError("Ollama did not return a response")
+        raise RuntimeError(
+            f"Ollama non ha restituito testo utile. Payload risposta: {data}"
+        )
 
     return answer
-
-
-def build_rag_prompt(
-    user_input: str,
-    retrieved_chunks: List[Dict],
-    memory_items: List[Dict[str, str]],
-) -> str:
-    memory_block = "\n\n".join(
-        [
-            f"Utente: {item['user']}\nAssistente: {item['assistant']}"
-            for item in memory_items
-        ]
-    ).strip()
-
-    context_block = "\n\n".join(
-        [
-            (
-                f"[Fonte: {chunk.get('title')} | chunk_id: {chunk.get('chunk_id')}]\n"
-                f"{chunk.get('text', '')}"
-            )
-            for chunk in retrieved_chunks
-        ]
-    ).strip()
-
-    return f"""
-CRONOLOGIA RECENTE:
-{memory_block if memory_block else "Nessuna cronologia recente."}
-
-CONTESTO RECUPERATO:
-{context_block if context_block else "Nessun contesto recuperato."}
-
-RICHIESTA UTENTE:
-{user_input}
-
-ISTRUZIONI:
-- Rispondi sempre in italiano.
-- Rispondi come assistente valutatore operativo Common Criteria.
-- Usa solo il contesto recuperato se sufficiente.
-- Se il contesto non basta, dichiaralo esplicitamente.
-- Quando possibile, cita riferimenti nel formato tipo: CC:2022 §8.3.
-- Non inventare contenuti non presenti nel contesto.
-""".strip()

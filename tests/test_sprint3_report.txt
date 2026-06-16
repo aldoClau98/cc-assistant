@@ -1,0 +1,23 @@
+CC-ASSISTANT | Sprint 3 | Report test automatici
+========================================================================
+Totale test : 13
+Passati     : 10
+Falliti     : 1
+Saltati     : 2
+
+PASS | test_health_endpoint_is_available | 0.005s
+PASS | test_query_endpoint_end_to_end | 1.564s
+PASS | test_query_rejects_empty_text | 0.005s
+PASS | test_query_requires_text_field | 0.022s
+PASS | test_answer_contract_basic | 0.867s
+PASS | test_sources_are_coherent_and_unique | 233.963s
+PASS | test_references_include_session_id_when_provided | 181.668s
+PASS | test_session_id_is_auto_generated_when_missing | 1.017s
+PASS | test_same_input_same_session_gives_stable_contract | 3.533s
+PASS | test_different_sessions_produce_distinct_references | 1.577s
+FAIL | test_long_input_is_handled_without_contract_break | 300.112s
+       requests.exceptions.ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8000): Read timed out. (read timeout=300)
+SKIP | test_path_without_trailing_slash_is_redirect_or_success | 0.000s
+       backend degradato
+SKIP | test_latency_basic | 0.000s
+       backend degradato
