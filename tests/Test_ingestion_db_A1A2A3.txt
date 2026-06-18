@@ -1,0 +1,30 @@
+FILE: app/db/models.py
+- IMPORT:PASS
+- PY_COMPILE:PASS
+- TABELLE:PASS
+- NOTE:Test 4 non ha stampato nulla
+
+FILE: app/db/sqlite.py
+- IMPORT:PASS
+- PY_COMPILE:PASS
+- INIT_DB:PASS
+- CRUD SESSION_QUERY:PASS
+- CRUD DOCUMENT:PASS
+- CRUD DOCUMENT_VERSION:PASS
+- NOTE:
+
+FILE: app/ingestion/document_fingerprint.py
+- IMPORT:PASS
+- PY_COMPILE:PASS
+- HASH FILE:PASS
+- HASH STABILE:PASS
+- HASH TESTO:PASS
+- NOTE:
+
+FILE: app/ingestion/load_documents.py
+- Test load_documents ricorsivo: PASS con nota
+Esito: loaded_documents.json generato correttamente
+Numero documenti: 11
+Risultato: manifest corpus-wide presente e consistente
+Nota: da correggere la priorità della classificazione source_role per errata/transition PDF.
+l problema residuo è di classificazione semantica, non di ingestione di base

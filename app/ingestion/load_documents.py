@@ -1,36 +1,30 @@
 """
-app/ingestion/load_documents.py
+load_documents.py
 
-Versione 4 - loader finale coerente con normalize_text.py
+Loader multi-documento ricorsivo per il corpus CC assistant.
 
-Obiettivo:
-- produrre un solo documento primario per CC:2022 Part 1;
-- mantenere XML come sorgente strutturale di riferimento;
-- mantenere DTD come schema di supporto e controllo minimo;
-- usare il PDF Part 1 come sorgente testuale per la pipeline attuale;
-- restare compatibile con normalize_text.py senza ulteriori modifiche.
+Obiettivi:
+- cercare i documenti ricorsivamente a partire da data/;
+- escludere data/processed/ dagli input;
+- costruire un manifest JSON con un record per ogni file rilevante;
+- calcolare fingerprint e metadata base per ogni file;
+- distinguere tra documenti testuali primari e sorgenti strutturali/supporto.
 
-Principio guida:
-- in questa fase della pipeline vogliamo stabilità e coerenza end-to-end;
-- normalize_text.py è progettato per un solo documento target;
-- quindi load_documents.py deve emettere un solo record principale compatibile.
-
-Changelog v4:
-- rimosso il caricamento granulare di centinaia di record XML;
-- mantenuto il controllo di presenza di XML e DTD;
-- mantenuta estrazione di metadata minimi da DTD e XML;
-- adottato pypdf come parser PDF coerente con requirements.txt;
-- reso il PDF Part 1 il record principale emesso in output;
-- allineato titolo e metadati alle attese di normalize_text.py.
+Nota:
+- questa versione non è più single-document Part 1;
+- il loader è corpus-wide e prepara il terreno per normalizzazione,
+  versioning e ingestione incrementale.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
+import hashlib
 import json
+import mimetypes
 import re
 import xml.etree.ElementTree as ET
-from typing import Dict, Any, Optional
+from pathlib import Path
+from typing import Any, Dict, Iterable, Optional
 
 try:
     from pypdf import PdfReader
@@ -38,19 +32,44 @@ except ImportError:
     PdfReader = None
 
 
-INPUT_DIR = Path("data/raw/cc_2022")
+INPUT_ROOT = Path("data")
 OUTPUT_FILE = Path("data/processed/documents/loaded_documents.json")
 
-TARGET_XML_FILE = "cc_2022.xml"
-TARGET_DTD_FILE = "cc_2022.dtd"
-TARGET_PDF_FILE = "CC2022PART1R1.pdf"
-TARGET_DOC_TITLE = "CC:2022 Part 1 - Introduction and general model"
+SUPPORTED_EXTENSIONS = {
+    ".pdf",
+    ".xml",
+    ".dtd",
+    ".txt",
+    ".md",
+    ".html",
+    ".json",
+}
+
+EXCLUDED_DIR_NAMES = {
+    "processed",
+    "__pycache__",
+}
+
+TEXT_EXTENSIONS = {
+    ".txt",
+    ".md",
+    ".html",
+    ".json",
+    ".xml",
+    ".dtd",
+}
+
+PDF_PART_TITLE_MAP = {
+    "CC2022PART1R1.pdf": "CC:2022 Part 1 - Introduction and general model",
+    "CC2022PART2R1.pdf": "CC:2022 Part 2 - Security functional components",
+    "CC2022PART3R1.pdf": "CC:2022 Part 3 - Security assurance components",
+    "CC2022PART4R1.pdf": "CC:2022 Part 4 - Evaluation methods and activities",
+    "CC2022PART5R1.pdf": "CC:2022 Part 5 - Supporting components and catalogues",
+    "CEM2022R1.pdf": "CEM 2022 - Common Evaluation Methodology",
+}
 
 
 def normalize_whitespace(text: str) -> str:
-    """
-    Riduce whitespace anomalo preservando i ritorni a capo principali.
-    """
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r" *\n *", "\n", text)
@@ -58,152 +77,45 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 
 
-def strip_tag(tag: str) -> str:
-    """
-    Rimuove eventuali namespace XML dal tag.
-    """
-    if "}" in tag:
-        return tag.split("}", 1)[1]
-    return tag
+def compute_sha256(file_path: Path) -> str:
+    digest = hashlib.sha256()
+    with file_path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def validate_input_dir(input_dir: Path) -> None:
-    """
-    Verifica che la directory di input esista.
-    """
-    if not input_dir.exists():
-        raise FileNotFoundError(f"Missing input directory: {input_dir}")
+def guess_mime_type(file_path: Path) -> str:
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    return mime_type or "application/octet-stream"
 
 
-def validate_required_source_files(input_dir: Path) -> tuple[Path, Path, Path]:
-    """
-    Verifica la presenza dei file richiesti per questa pipeline finale.
-    """
-    xml_path = input_dir / TARGET_XML_FILE
-    dtd_path = input_dir / TARGET_DTD_FILE
-    pdf_path = input_dir / TARGET_PDF_FILE
-
-    if not xml_path.exists():
-        raise FileNotFoundError(f"Missing XML source file: {xml_path}")
-
-    if not dtd_path.exists():
-        raise FileNotFoundError(f"Missing DTD source file: {dtd_path}")
-
-    if not pdf_path.exists():
-        raise FileNotFoundError(f"Missing PDF source file: {pdf_path}")
-
-    return xml_path, dtd_path, pdf_path
-
-
-def parse_dtd_metadata(dtd_path: Path) -> Dict[str, Any]:
-    """
-    Legge il DTD e ricava metadati strutturali minimi.
-    """
-    dtd_text = dtd_path.read_text(encoding="utf-8")
-
-    element_names = re.findall(r"<!ELEMENT\s+([A-Za-z0-9_-]+)\s+", dtd_text)
-    attlist_names = re.findall(r"<!ATTLIST\s+([A-Za-z0-9_-]+)\s+", dtd_text)
-
-    root_name = "cc" if re.search(r"<!ELEMENT\s+cc\s+\(", dtd_text) else None
-
-    required_attributes_by_tag: Dict[str, list[str]] = {}
-
-    attlist_blocks = re.findall(
-        r"<!ATTLIST\s+([A-Za-z0-9_-]+)\s+(.*?)>",
-        dtd_text,
-        flags=re.DOTALL,
-    )
-
-    for tag_name, block in attlist_blocks:
-        normalized_block = re.sub(r"\s+", " ", block).strip()
-        required_names = re.findall(
-            r"\b([A-Za-z0-9_-]+)\b\s+(?:CDATA|ID|IDREF|\([^)]+\))\s+#REQUIRED",
-            normalized_block,
-        )
-        required_attributes_by_tag[tag_name] = sorted(set(required_names))
-
+def build_document_fingerprint(file_path: Path) -> Dict[str, Any]:
+    stat = file_path.stat()
     return {
-        "dtd_path": str(dtd_path),
-        "root_name": root_name,
-        "declared_element_count": len(set(element_names)),
-        "declared_attlist_count": len(set(attlist_names)),
-        "required_attributes_by_tag": required_attributes_by_tag,
+        "source_sha256": compute_sha256(file_path),
+        "source_size_bytes": stat.st_size,
+        "source_mtime": stat.st_mtime,
+        "source_mime_type": guess_mime_type(file_path),
     }
 
 
-def extract_xml_doctype_info(xml_path: Path) -> Dict[str, Any]:
-    """
-    Estrae informazioni semplici dalla dichiarazione DOCTYPE dell'XML.
-    """
-    xml_head = xml_path.read_text(encoding="utf-8")[:4000]
-
-    doctype_match = re.search(
-        r'<!DOCTYPE\s+([A-Za-z0-9_-]+)\s+SYSTEM\s+"?([^">]+)"?>',
-        xml_head,
-        flags=re.IGNORECASE,
-    )
-
-    if not doctype_match:
-        return {
-            "doctype_present": False,
-            "doctype_root": None,
-            "doctype_system_id": None,
-        }
-
-    return {
-        "doctype_present": True,
-        "doctype_root": doctype_match.group(1),
-        "doctype_system_id": doctype_match.group(2),
-    }
+def is_excluded_path(path: Path) -> bool:
+    return any(part in EXCLUDED_DIR_NAMES for part in path.parts)
 
 
-def extract_xml_root_metadata(xml_path: Path) -> Dict[str, Any]:
-    """
-    Legge l'XML e restituisce metadati minimi del root.
-    """
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-
-    return {
-        "root_tag": strip_tag(root.tag),
-        "cc_version": root.attrib.get("version"),
-        "cc_revision": root.attrib.get("revision"),
-    }
-
-
-def validate_xml_dtd_consistency(
-    xml_root_metadata: Dict[str, Any],
-    dtd_metadata: Dict[str, Any],
-) -> Dict[str, Any]:
-    """
-    Controllo minimo di coerenza XML vs DTD sul nodo root.
-    """
-    root_tag = xml_root_metadata.get("root_tag")
-    expected_root = dtd_metadata.get("root_name")
-    root_required_attributes = dtd_metadata.get("required_attributes_by_tag", {}).get("cc", [])
-
-    issues = []
-
-    if expected_root and root_tag != expected_root:
-        issues.append(f"Root tag mismatch: expected '{expected_root}', found '{root_tag}'")
-
-    for attr_name in root_required_attributes:
-        if not xml_root_metadata.get(f"cc_{attr_name}", xml_root_metadata.get(attr_name)):
-            if attr_name == "version" and not xml_root_metadata.get("cc_version"):
-                issues.append("Missing required XML root attribute: version")
-            if attr_name == "revision" and not xml_root_metadata.get("cc_revision"):
-                issues.append("Missing required XML root attribute: revision")
-
-    return {
-        "is_minimally_consistent": len(issues) == 0,
-        "issues": issues,
-    }
+def iter_source_files(root: Path) -> Iterable[Path]:
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if is_excluded_path(path):
+            continue
+        if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+        yield path
 
 
 def extract_text_from_pdf(pdf_path: Path) -> str:
-    """
-    Estrae testo lineare da PDF usando pypdf.
-    """
     if PdfReader is None:
         raise RuntimeError("pypdf is not available in the current environment.")
 
@@ -211,107 +123,191 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     parts = []
 
     for page in reader.pages:
-        page_text = page.extract_text()
-        if page_text:
+        page_text = page.extract_text() or ""
+        if page_text.strip():
             parts.append(page_text)
 
     return normalize_whitespace("\n\n".join(parts))
 
 
-def find_xml_node_by_id(root: ET.Element, xml_id: str) -> Optional[ET.Element]:
-    """
-    Cerca un nodo XML per attributo id.
-    """
-    for element in root.iter():
-        if element.attrib.get("id") == xml_id:
-            return element
-    return None
+def extract_text_from_text_file(file_path: Path) -> str:
+    text = file_path.read_text(encoding="utf-8", errors="ignore")
+    return normalize_whitespace(text)
 
 
-def extract_part1_xml_context(xml_path: Path) -> Dict[str, Any]:
-    """
-    Estrae un piccolo contesto strutturale da XML relativo a Part 1.
-    In questa versione finale teniamo il contesto leggero.
-    """
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
+def strip_tag(tag: str) -> str:
+    if "}" in tag:
+        return tag.split("}", 1)[1]
+    return tag
 
-    scope_node = find_xml_node_by_id(root, "scope")
-    terms_node = find_xml_node_by_id(root, "terms")
 
-    return {
-        "part1_scope_found": scope_node is not None,
-        "part1_terms_found": terms_node is not None,
-        "xml_top_level_children": len(list(root)),
+def extract_xml_metadata(xml_path: Path) -> Dict[str, Any]:
+    try:
+        tree = ET.parse(xml_path)
+        root = tree.getroot()
+        return {
+            "xml_root_tag": strip_tag(root.tag),
+            "xml_attributes": dict(root.attrib),
+            "xml_top_level_children": len(list(root)),
+            "xml_parse_ok": True,
+        }
+    except Exception as exc:
+        return {
+            "xml_root_tag": None,
+            "xml_attributes": {},
+            "xml_top_level_children": None,
+            "xml_parse_ok": False,
+            "xml_parse_error": str(exc),
+        }
+
+
+def extract_dtd_metadata(dtd_path: Path) -> Dict[str, Any]:
+    try:
+        dtd_text = dtd_path.read_text(encoding="utf-8", errors="ignore")
+        element_names = re.findall(r"<!ELEMENT\s+([A-Za-z0-9_-]+)", dtd_text)
+        attlist_names = re.findall(r"<!ATTLIST\s+([A-Za-z0-9_-]+)", dtd_text)
+        root_name = element_names[0] if element_names else None
+        return {
+            "dtd_root_name": root_name,
+            "dtd_declared_element_count": len(set(element_names)),
+            "dtd_declared_attlist_count": len(set(attlist_names)),
+            "dtd_parse_ok": True,
+        }
+    except Exception as exc:
+        return {
+            "dtd_root_name": None,
+            "dtd_declared_element_count": 0,
+            "dtd_declared_attlist_count": 0,
+            "dtd_parse_ok": False,
+            "dtd_parse_error": str(exc),
+        }
+
+
+def classify_collection(file_path: Path) -> str:
+    normalized_parts = [part.lower() for part in file_path.parts]
+
+    if "cc_2022" in normalized_parts:
+        return "cc_2022"
+    if "cem_2022" in normalized_parts:
+        return "cem_2022"
+    if "transition" in normalized_parts:
+        return "transition"
+    if "errata" in normalized_parts:
+        return "errata"
+
+    return "generic"
+
+
+def classify_document_family(file_path: Path) -> str:
+    name = file_path.name.lower()
+
+    if "part1" in name:
+        return "cc_2022_part1"
+    if "part2" in name:
+        return "cc_2022_part2"
+    if "part3" in name:
+        return "cc_2022_part3"
+    if "part4" in name:
+        return "cc_2022_part4"
+    if "part5" in name:
+        return "cc_2022_part5"
+    if "cem" in name:
+        return "cem_2022"
+    if file_path.suffix.lower() == ".xml":
+        return "cc_2022_xml"
+    if file_path.suffix.lower() == ".dtd":
+        return "cc_2022_dtd"
+
+    return classify_collection(file_path)
+
+
+def classify_source_role(file_path: Path) -> str:
+    suffix = file_path.suffix.lower()
+    name = file_path.name.lower()
+
+    if suffix == ".pdf":
+        return "primary_text"
+    if suffix == ".xml":
+        return "structured_source"
+    if suffix == ".dtd":
+        return "schema_support"
+    if "errata" in name or "interpretation" in name:
+        return "interpretation_support"
+    if "transition" in name or "policy" in name:
+        return "policy_support"
+
+    return "supporting_text"
+
+
+def build_doc_id(file_path: Path, collection: str) -> str:
+    relative_path = file_path.as_posix()
+    return f"{collection}:{relative_path}"
+
+
+def build_title(file_path: Path) -> str:
+    if file_path.name in PDF_PART_TITLE_MAP:
+        return PDF_PART_TITLE_MAP[file_path.name]
+
+    stem = file_path.stem.replace("_", " ").replace("-", " ").strip()
+    return stem
+
+
+def maybe_extract_text(file_path: Path) -> str:
+    suffix = file_path.suffix.lower()
+
+    if suffix == ".pdf":
+        return extract_text_from_pdf(file_path)
+
+    if suffix in TEXT_EXTENSIONS:
+        return extract_text_from_text_file(file_path)
+
+    return ""
+
+
+def build_record(file_path: Path) -> Dict[str, Any]:
+    collection = classify_collection(file_path)
+    document_family = classify_document_family(file_path)
+    source_role = classify_source_role(file_path)
+    fingerprint = build_document_fingerprint(file_path)
+    text = maybe_extract_text(file_path)
+
+    metadata: Dict[str, Any] = {
+        "filename": file_path.name,
+        "loader_profile": "v2_recursive_corpus_manifest",
+        "source_role": source_role,
+        "character_count": len(text),
+        "relative_path_from_data": str(file_path.relative_to(INPUT_ROOT)),
+        "extracted_text_hash": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
     }
 
+    if file_path.suffix.lower() == ".xml":
+        metadata.update(extract_xml_metadata(file_path))
 
-def make_primary_pdf_record(
-    pdf_path: Path,
-    xml_path: Path,
-    dtd_path: Path,
-) -> Dict[str, Any]:
-    """
-    Costruisce il record unico principale compatibile con normalize_text.py.
-    """
-    dtd_metadata = parse_dtd_metadata(dtd_path)
-    doctype_info = extract_xml_doctype_info(xml_path)
-    xml_root_metadata = extract_xml_root_metadata(xml_path)
-    xml_dtd_checks = validate_xml_dtd_consistency(xml_root_metadata, dtd_metadata)
-    xml_context = extract_part1_xml_context(xml_path)
+    if file_path.suffix.lower() == ".dtd":
+        metadata.update(extract_dtd_metadata(file_path))
 
-    if not xml_dtd_checks["is_minimally_consistent"]:
-        issue_text = "; ".join(xml_dtd_checks["issues"])
-        raise ValueError(f"XML failed minimal DTD-aware checks: {issue_text}")
-
-    text = extract_text_from_pdf(pdf_path)
-
-    return {
-        "doc_id": "cc_2022:CC2022PART1R1.pdf",
-        "title": TARGET_DOC_TITLE,
-        "display_title": TARGET_DOC_TITLE,
-        "collection": "cc_2022",
-        "source_type": "pdf",
-        "source_path": str(pdf_path),
-        "document_family": "cc_2022",
+    record = {
+        "doc_id": build_doc_id(file_path, collection),
+        "title": build_title(file_path),
+        "display_title": build_title(file_path),
+        "collection": collection,
+        "document_family": document_family,
+        "source_type": file_path.suffix.lower().lstrip("."),
+        "source_path": str(file_path),
         "text": text,
-        "metadata": {
-            "filename": pdf_path.name,
-            "loader_profile": "v4_pdf_primary_xml_dtd_guarded",
-            "is_structured_source": False,
-            "source_priority": "primary_runtime_text",
-            "pdf_parser": "pypdf",
-            "character_count": len(text),
-            "xml_reference_path": str(xml_path),
-            "dtd_path": str(dtd_path),
-            "doctype_present": doctype_info.get("doctype_present"),
-            "doctype_root": doctype_info.get("doctype_root"),
-            "doctype_system_id": doctype_info.get("doctype_system_id"),
-            "xml_root_tag": xml_root_metadata.get("root_tag"),
-            "cc_version": xml_root_metadata.get("cc_version"),
-            "cc_revision": xml_root_metadata.get("cc_revision"),
-            "xml_dtd_minimal_consistency": xml_dtd_checks.get("is_minimally_consistent"),
-            "dtd_root_name": dtd_metadata.get("root_name"),
-            "dtd_declared_element_count": dtd_metadata.get("declared_element_count"),
-            "dtd_declared_attlist_count": dtd_metadata.get("declared_attlist_count"),
-            "part1_scope_found_in_xml": xml_context.get("part1_scope_found"),
-            "part1_terms_found_in_xml": xml_context.get("part1_terms_found"),
-            "xml_top_level_children": xml_context.get("xml_top_level_children"),
-        },
+        "metadata": metadata,
     }
+
+    record.update(fingerprint)
+    return record
 
 
 def main() -> None:
-    validate_input_dir(INPUT_DIR)
-    xml_path, dtd_path, pdf_path = validate_required_source_files(INPUT_DIR)
+    if not INPUT_ROOT.exists():
+        raise FileNotFoundError(f"Missing input root: {INPUT_ROOT}")
 
-    primary_record = make_primary_pdf_record(
-        pdf_path=pdf_path,
-        xml_path=xml_path,
-        dtd_path=dtd_path,
-    )
-
-    documents = [primary_record]
+    source_files = sorted(iter_source_files(INPUT_ROOT))
+    documents = [build_record(path) for path in source_files]
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(
